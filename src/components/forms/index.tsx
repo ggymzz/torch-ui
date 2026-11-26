@@ -21,6 +21,19 @@ export { DatePicker, type DatePickerProps, type DatePickerPreset } from './DateP
 export { DateRangePicker, type DateRangePickerProps } from './DateRangePicker'
 export { TimePicker, type TimePickerProps } from './TimePicker'
 export {
+	FilterBuilder,
+	newGroup,
+	newRule,
+	filterGroupToExpression,
+	type FieldType,
+	type FilterField,
+	type FilterOperator,
+	type FilterLogic,
+	type FilterRule,
+	type FilterGroup,
+	type FilterBuilderProps,
+} from './FilterBuilder'
+export {
 	ColorPicker,
 	type ColorPickerProps,
 	type ColorFormat,

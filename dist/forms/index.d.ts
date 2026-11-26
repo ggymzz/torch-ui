@@ -644,6 +644,45 @@ interface TimePickerProps {
 }
 declare function TimePicker(props: TimePickerProps): JSX.Element;
 
+type FieldType = 'text' | 'select';
+interface FilterField {
+    id: string;
+    label: string;
+    type: FieldType;
+    options?: {
+        value: string;
+        label: string;
+    }[];
+}
+interface FilterOperator {
+    value: string;
+    label: string;
+}
+type FilterLogic = 'and' | 'or';
+interface FilterRule {
+    type: 'rule';
+    id: string;
+    fieldId: string;
+    operator: string;
+    value: string;
+}
+interface FilterGroup {
+    type: 'group';
+    id: string;
+    logic: FilterLogic;
+    items: (FilterRule | FilterGroup)[];
+}
+interface FilterBuilderProps {
+    fields: FilterField[];
+    getOperators: (field: FilterField | undefined) => FilterOperator[];
+    value: FilterGroup;
+    onValueChange: (group: FilterGroup) => void;
+}
+declare function newGroup(logic?: FilterLogic): FilterGroup;
+declare function newRule(fields: FilterField[], getOperators: FilterBuilderProps['getOperators']): FilterRule;
+declare function filterGroupToExpression(group: FilterGroup, fields: FilterField[]): string;
+declare function FilterBuilder(props: FilterBuilderProps): solid_js.JSX.Element;
+
 type ColorFormat = 'hex' | 'rgb' | 'hsl' | 'hsb';
 interface ColorPickerProps {
     /** Current value as hex (e.g. #3b82f6). */
@@ -721,4 +760,4 @@ interface RelativeDateDefaultInputProps {
 /** Today + sign (+/−) + integer days. Produces stored value like "today+0", "today-7". */
 declare function RelativeDateDefaultInput(props: RelativeDateDefaultInputProps): solid_js.JSX.Element;
 
-export { Autocomplete, type AutocompleteOption, type AutocompleteProps, Checkbox, type CheckboxProps, type CheckboxSize, CodeInput, type CodeInputProps, type ColorFormat, ColorPicker, type ColorPickerProps, DatePicker, type DatePickerPreset, type DatePickerProps, DateRangePicker, type DateRangePickerProps, FieldPicker, type FieldPickerOption, type FieldPickerProps, FileUpload, type FileUploadItem, type FileUploadLabels, type FileUploadProps, type FileUploadVariant, MultiSelect, type MultiSelectOption, type MultiSelectProps, NumberField, type NumberFieldProps, RadioGroup, type RadioGroupOption, type RadioGroupProps, RelativeDateDefaultInput, type RelativeDateDefaultInputProps, ReorderableList, type ReorderableListItem, type ReorderableListProps, Select, type SelectOption, type SelectOptionGroup, type SelectProps, Slider, type SliderProps, type SliderSize, Switch, type SwitchProps, TextArea, type TextAreaProps, type TextAreaResize, TimePicker, type TimePickerProps };
+export { Autocomplete, type AutocompleteOption, type AutocompleteProps, Checkbox, type CheckboxProps, type CheckboxSize, CodeInput, type CodeInputProps, type ColorFormat, ColorPicker, type ColorPickerProps, DatePicker, type DatePickerPreset, type DatePickerProps, DateRangePicker, type DateRangePickerProps, FieldPicker, type FieldPickerOption, type FieldPickerProps, type FieldType, FileUpload, type FileUploadItem, type FileUploadLabels, type FileUploadProps, type FileUploadVariant, FilterBuilder, type FilterBuilderProps, type FilterField, type FilterGroup, type FilterLogic, type FilterOperator, type FilterRule, MultiSelect, type MultiSelectOption, type MultiSelectProps, NumberField, type NumberFieldProps, RadioGroup, type RadioGroupOption, type RadioGroupProps, RelativeDateDefaultInput, type RelativeDateDefaultInputProps, ReorderableList, type ReorderableListItem, type ReorderableListProps, Select, type SelectOption, type SelectOptionGroup, type SelectProps, Slider, type SliderProps, type SliderSize, Switch, type SwitchProps, TextArea, type TextAreaProps, type TextAreaResize, TimePicker, type TimePickerProps, filterGroupToExpression, newGroup, newRule };

@@ -37,8 +37,9 @@
 
 ### 仓库历史形态
 
-本仓库是**浅历史**：全库 21 个提交 = 上游快照 1 个（`2bd0573`，对应上游 0.6.20）
-+ 本项目开发提交 20 个（2026-08-06 → 2026-11-26 维护前）。上游的完整提交历史不在本地。
+本仓库是**浅历史**。截至 2026-11-26 本维护批开始前，全库 23 个提交 = 上游快照 1 个
+（`2bd0573`，对应上游 0.6.20）+ 本项目开发提交 22 个。上游的完整提交历史不在本地；
+后续本地维护提交不改变这一历史起点说明。
 
 ### 本 fork 自有的文件（上游没有）
 
@@ -57,15 +58,15 @@
 git -C <repo> diff --shortstat 2bd0573 HEAD
 ```
 
-截至维护前基线 `26c2fca` 的参考值：
+截至本维护批开始前的已提交基线 `7a7fb5f`，参考值为：
 
 ```
-91 files changed, 3941 insertions(+), 1790 deletions(-)
+107 files changed, 36598 insertions(+), 1619 deletions(-)
 ```
 
-其中 `src/` 部分 **45 个文件**（1071 insertions / 278 deletions，含新增
-`src/utilities/localeContext.ts`）、`dist/` 构建产物 **29 个**，
-其余为测试、`skill/reference` 文档、`CHANGELOG` 与 `FORK.md`。
+增量主要来自必须跟踪的 `dist/` hashed chunks；源码维护面包括
+`src/utilities/localeContext.ts`、表单与覆盖层修复，其余为测试、`skill/reference`
+文档、`CHANGELOG` 与 `FORK.md`。
 
 ### A 类 · 通用修复（上游本该接收）
 
@@ -104,7 +105,9 @@ git -C <repo> diff --shortstat 2bd0573 HEAD
 - 上游版本线**冻结在 `0.6.20`，不再跟随**。
 - 当前维护基线为上游 `0.6.20` + fork 定制补丁；仅接受稳定版本线内 patch/minor 安全维护，不升级 major。
 - monorepo 内消费走 `workspace:*`，包 exports 指向**已跟踪的 `dist/`**；修改 `src/` 或影响运行时的依赖后必须先构建并提交对应 `dist/`，否则消费方仍执行旧产物。
-- 2026-11-26 用户单独授权发布 `@torch-ui/solid@0.6.21-shopfaas.1` 到公共 npm。既有 `.github/workflows/publish.yml` 在推送 `v*` 标签时通过 GitHub OIDC 发布，`package.json` 的 `publishConfig.access` 为 `public`、`provenance` 为 `true`；本次只发布该 fork 预发布版本，固定使用 `--tag next`，不覆盖上游 `0.6.20`，不移动 `latest`。
+- `FilterBuilder` 从 forms/root barrel 暴露已有文档化 API，跨组拖拽状态按实例隔离
+- 2026-11-26 已准备 `0.6.21-shopfaas.1` 并推送版本提交与 `v0.6.21-shopfaas.1` 标签，但公共 npm 发布未发生，`latest` 未移动。用户随后明确暂停 npm 发布；当前只做 fork 本地维护，不创建新标签、不推送、不触发发布工作流。
+- 既有 `.github/workflows/publish.yml` 仅在推送 `v*` 标签时通过 GitHub OIDC 尝试发布，安装使用 `npm ci --workspaces=false`，固定 `--tag next`。工作流处于 dormant 状态，不代表发布授权。
 - 后续 fork 版本使用 `0.6.2x-<项目标识>.<n>` 形式，避免与上游语义冲突，例如 `0.6.21-shopfaas.1`；每次发布仍需单独授权，并在版本、测试、构建与 dry-run 全部通过后创建对应 `v*` 标签。
 
 ---
@@ -120,7 +123,7 @@ git -C <repo> diff --shortstat 2bd0573 HEAD
 
 **② 读组件 API**
 
-`skill/reference/<category>/<Component>.md` — 95 篇组件文档，
+`skill/reference/<category>/<Component>.md` — 90 篇组件文档，
 含 props / exports / 类型定义。**不要靠猜**。
 
 `doc_id` 格式为 `{category}/{Component}`，category 取值：
@@ -223,7 +226,7 @@ bun install                   # monorepo 侧链接 workspace
 
 | 分支 | 状态 | 处置 |
 |---|---|---|
-| `fork/release` | 工作分支；维护提交 `de7dacf` 已推送，发布版本 `0.6.21-shopfaas.1` 由用户单独授权 | **在用，保留**；⚠️ 嵌套名，本机有缺陷（§10.4） |
+| `fork/release` | 工作分支；维护提交 `de7dacf` 与发布准备提交 `7a7fb5f` 已推送；npm 发布暂停 | **在用，保留**；⚠️ 嵌套名，本机有缺陷（§10.4） |
 | `main` | 等于上游快照 `2bd0573` | 保留（作为上游基线） |
 | `pr/upstream-a11y-i18n-fixes` | `fork/release` 的前 4 个提交（`f848cfc`→`1b7e595`），对上游仍有价值 | **保留**（是给上游的 PR 分支） |
 | `fix/a11y-i18n-and-component-fixes` | 2026-07 ~ 08 的开发线，18 个提交 | 建议归档 |
@@ -244,8 +247,10 @@ bun install                   # monorepo 侧链接 workspace
 
 ## 9. 已知边界
 
+- 仓库必须保持私有并严格控制访问权限。当前 `origin` 的 GitHub 可见性为 Public，与仓库安全策略冲突；未获用户明确授权前不得更改可见性，也不得把任何密钥或受保护内容推入该远端。
 - 组件总数 99 个、约 26,000 行，**这部分代码无需我们维护**——它们是上游的成果。
-  我们的维护面是相对上游的那批改动（`src/` 45 个文件）。
+  我们的维护面是相对上游的那批改动；文件数随维护增长，以
+  `git -C <repo> diff --name-only 2bd0573 HEAD -- src` 的实际结果为准。
 - 上游已停更，不会有新功能或破坏性变更，因此**不设「跟随上游」的工作项**。
 - 只发 dist + styles 到 npm（`package.json` 的 `files` 字段不含 `src`），
   所以 **npm 安装方式拿不到源码**。本项目的 workspace 消费同样解析到 `dist/`，

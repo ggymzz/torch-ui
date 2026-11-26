@@ -1,11 +1,12 @@
-import {
-  cn
-} from "./N5KQYWCA.jsx";
+import { cn } from './BP5LULVE.js';
+import { use, effect, className, setAttribute, template } from 'solid-js/web';
+import { splitProps, createSignal, onMount, createEffect, untrack, onCleanup, createMemo, createRoot } from 'solid-js';
 
-// src/components/charts/Chart.tsx
-import { onMount, onCleanup, createEffect, createSignal, createRoot, splitProps, untrack } from "solid-js";
+var _tmpl$ = /* @__PURE__ */ template(`<div><canvas>`);
 function deepMerge(base, override) {
-  const result = { ...base };
+  const result = {
+    ...base
+  };
   for (const key of Object.keys(override)) {
     const bv = base[key];
     const ov = override[key];
@@ -34,7 +35,10 @@ function getSharedDark() {
           sharedDarkRefCount++;
           if (sharedDarkRefCount === 1 && typeof document !== "undefined") {
             observer = new MutationObserver(() => setDark(isDark()));
-            observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+            observer.observe(document.documentElement, {
+              attributes: true,
+              attributeFilter: ["class"]
+            });
           }
         },
         unsubscribe() {
@@ -62,9 +66,17 @@ function getThemeOptions(dark, type) {
   const textColor = THEME.textColor(dark);
   const opts = {
     plugins: {
-      legend: { labels: { color: textColor } },
-      title: { color: textColor },
-      subtitle: { color: THEME.subtitleColor(dark) },
+      legend: {
+        labels: {
+          color: textColor
+        }
+      },
+      title: {
+        color: textColor
+      },
+      subtitle: {
+        color: THEME.subtitleColor(dark)
+      },
       tooltip: {
         titleColor: textColor,
         bodyColor: textColor,
@@ -78,23 +90,54 @@ function getThemeOptions(dark, type) {
   const tickColor = THEME.tickColor(dark);
   if (type === "line" || type === "bar" || type === "scatter" || type === "bubble") {
     opts.scales = {
-      x: { grid: { color: gridColor }, ticks: { color: tickColor } },
-      y: { grid: { color: gridColor }, ticks: { color: tickColor } }
+      x: {
+        grid: {
+          color: gridColor
+        },
+        ticks: {
+          color: tickColor
+        }
+      },
+      y: {
+        grid: {
+          color: gridColor
+        },
+        ticks: {
+          color: tickColor
+        }
+      }
     };
   }
   if (type === "radar" || type === "polarArea") {
     opts.scales = {
-      r: { grid: { color: gridColor }, ticks: { color: tickColor, backdropColor: "transparent" } }
+      r: {
+        grid: {
+          color: gridColor
+        },
+        ticks: {
+          color: tickColor,
+          backdropColor: "transparent"
+        }
+      }
     };
   }
   return opts;
 }
 function getSegmentBorderForMode(dark) {
-  return dark ? { borderColor: "rgba(255,255,255,0.25)", borderWidth: 1 } : { borderColor: "rgba(0,0,0,0.08)", borderWidth: 1 };
+  return dark ? {
+    borderColor: "rgba(255,255,255,0.25)",
+    borderWidth: 1
+  } : {
+    borderColor: "rgba(0,0,0,0.08)",
+    borderWidth: 1
+  };
 }
 function applySegmentBorders(chartInstance, type, dark) {
   if (type !== "doughnut" && type !== "pie") return;
-  const { borderColor, borderWidth } = getSegmentBorderForMode(dark);
+  const {
+    borderColor,
+    borderWidth
+  } = getSegmentBorderForMode(dark);
   chartInstance.data.datasets.forEach((ds) => {
     const len = "data" in ds && Array.isArray(ds.data) ? ds.data.length : 0;
     ds.borderColor = Array(len).fill(borderColor);
@@ -141,21 +184,61 @@ function buildConfig(type, data, dark, optionsOverride, lineFill, borderWidthPro
     maintainAspectRatio: false,
     plugins: {
       ...themeOpts?.plugins ?? {},
-      legend: { position: "bottom", ...themeOpts?.plugins?.legend ?? {} }
+      legend: {
+        position: "bottom",
+        ...themeOpts?.plugins?.legend ?? {}
+      }
     },
     ...isLine || type === "bar" ? {
       scales: {
-        x: { grid: { display: false, color: gridColor }, ticks: { color: tickColor } },
-        y: { beginAtZero: true, grace: "5%", grid: { color: gridColor }, ticks: { color: tickColor } }
+        x: {
+          grid: {
+            display: false,
+            color: gridColor
+          },
+          ticks: {
+            color: tickColor
+          }
+        },
+        y: {
+          beginAtZero: true,
+          grace: "5%",
+          grid: {
+            color: gridColor
+          },
+          ticks: {
+            color: tickColor
+          }
+        }
       }
     } : {},
     ...isScatterOrBubble ? {
       scales: {
-        x: { type: "linear", grid: { color: gridColor }, ticks: { color: tickColor } },
-        y: { type: "linear", beginAtZero: true, grace: "5%", grid: { color: gridColor }, ticks: { color: tickColor } }
+        x: {
+          type: "linear",
+          grid: {
+            color: gridColor
+          },
+          ticks: {
+            color: tickColor
+          }
+        },
+        y: {
+          type: "linear",
+          beginAtZero: true,
+          grace: "5%",
+          grid: {
+            color: gridColor
+          },
+          ticks: {
+            color: tickColor
+          }
+        }
       }
     } : {},
-    ...type === "radar" || type === "polarArea" ? { scales: themeOpts?.scales } : {}
+    ...type === "radar" || type === "polarArea" ? {
+      scales: themeOpts?.scales
+    } : {}
   };
   const base = {
     type,
@@ -196,14 +279,13 @@ function Chart(props) {
   onMount(async () => {
     if (!canvasEl) return;
     try {
-      const mod = await import("chart.js/auto");
+      const mod = await import('../auto/DLVHQNBF.js');
       ChartConstructor = mod.Chart;
       createChart(local.type);
       sharedDark.subscribe();
       skipNextUpdate = true;
       setChartReady(true);
     } catch (e) {
-      if (false) ;
     }
   });
   createEffect(() => {
@@ -256,68 +338,85 @@ function Chart(props) {
     destroyChart();
   });
   const hasAccessibleName = () => !!local["aria-label"] || !!local["aria-labelledby"];
-  return <div
-    class={cn("h-full w-full min-h-[200px]", local.class)}
-    aria-hidden={hasAccessibleName() ? void 0 : "true"}
-    aria-label={local["aria-label"]}
-    aria-labelledby={local["aria-labelledby"]}
-    role={hasAccessibleName() ? "img" : void 0}
-    tabIndex={hasAccessibleName() ? 0 : void 0}
-  >
-			<canvas ref={canvasEl} />
-		</div>;
+  return (() => {
+    var _el$ = _tmpl$(), _el$2 = _el$.firstChild;
+    var _ref$ = canvasEl;
+    typeof _ref$ === "function" ? use(_ref$, _el$2) : canvasEl = _el$2;
+    effect((_p$) => {
+      var _v$ = cn("h-full w-full min-h-[200px]", local.class), _v$2 = hasAccessibleName() ? void 0 : "true", _v$3 = local["aria-label"], _v$4 = local["aria-labelledby"], _v$5 = hasAccessibleName() ? "img" : void 0, _v$6 = hasAccessibleName() ? 0 : void 0;
+      _v$ !== _p$.e && className(_el$, _p$.e = _v$);
+      _v$2 !== _p$.t && setAttribute(_el$, "aria-hidden", _p$.t = _v$2);
+      _v$3 !== _p$.a && setAttribute(_el$, "aria-label", _p$.a = _v$3);
+      _v$4 !== _p$.o && setAttribute(_el$, "aria-labelledby", _p$.o = _v$4);
+      _v$5 !== _p$.i && setAttribute(_el$, "role", _p$.i = _v$5);
+      _v$6 !== _p$.n && setAttribute(_el$, "tabindex", _p$.n = _v$6);
+      return _p$;
+    }, {
+      e: void 0,
+      t: void 0,
+      a: void 0,
+      o: void 0,
+      i: void 0,
+      n: void 0
+    });
+    return _el$;
+  })();
 }
-
-// src/components/charts/Sparkline.tsx
-import { onMount as onMount2, onCleanup as onCleanup2, createEffect as createEffect2, createMemo, createSignal as createSignal2, splitProps as splitProps2 } from "solid-js";
+var _tmpl$2 = /* @__PURE__ */ template(`<div><canvas>`);
 function resolveDefaultColor() {
   if (typeof window === "undefined") return "#3b82f6";
   const v = getComputedStyle(document.documentElement).getPropertyValue("--color-primary-500").trim();
   return v || "#3b82f6";
 }
 function Sparkline(props) {
-  const [local] = splitProps2(props, ["data", "color", "fill", "tension", "showPoint", "min", "max", "aria-label", "aria-labelledby", "class"]);
+  const [local] = splitProps(props, ["data", "color", "fill", "tension", "showPoint", "min", "max", "aria-label", "aria-labelledby", "class"]);
   let canvasEl;
   let chartInstance = null;
-  const [chartReady, setChartReady] = createSignal2(false);
+  const [chartReady, setChartReady] = createSignal(false);
   const color = () => local.color ?? resolveDefaultColor();
   const fill = () => local.fill !== false;
   const fillColor = createMemo(() => `color-mix(in srgb, ${color()} 25%, transparent)`);
   let ChartCtor = null;
   let skipNextUpdate = false;
-  onMount2(async () => {
+  onMount(async () => {
     if (!canvasEl) return;
     try {
-      const { Chart: Chart2 } = await import("chart.js/auto");
+      const {
+        Chart: Chart2
+      } = await import('../auto/DLVHQNBF.js');
       ChartCtor = Chart2;
       const config = {
         type: "line",
         data: {
           labels: local.data.map((_, i) => i.toString()),
-          datasets: [
-            {
-              data: local.data,
-              borderColor: color(),
-              backgroundColor: fill() ? fillColor() : void 0,
-              fill: fill(),
-              tension: local.tension ?? 0.3,
-              borderWidth: 1.5,
-              pointRadius: local.showPoint !== false ? 2.5 : 0,
-              pointHoverRadius: 4,
-              pointBackgroundColor: color(),
-              pointBorderColor: color()
-            }
-          ]
+          datasets: [{
+            data: local.data,
+            borderColor: color(),
+            backgroundColor: fill() ? fillColor() : void 0,
+            fill: fill(),
+            tension: local.tension ?? 0.3,
+            borderWidth: 1.5,
+            pointRadius: local.showPoint !== false ? 2.5 : 0,
+            pointHoverRadius: 4,
+            pointBackgroundColor: color(),
+            pointBorderColor: color()
+          }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { display: false },
-            tooltip: { enabled: false }
+            legend: {
+              display: false
+            },
+            tooltip: {
+              enabled: false
+            }
           },
           scales: {
-            x: { display: false },
+            x: {
+              display: false
+            },
             y: {
               display: false,
               grace: local.min == null && local.max == null ? "5%" : void 0,
@@ -326,17 +425,19 @@ function Sparkline(props) {
               max: local.max
             }
           },
-          interaction: { intersect: false, mode: "index" }
+          interaction: {
+            intersect: false,
+            mode: "index"
+          }
         }
       };
       chartInstance = new ChartCtor(canvasEl, config);
       skipNextUpdate = true;
       setChartReady(true);
     } catch (e) {
-      if (false) ;
     }
   });
-  createEffect2(() => {
+  createEffect(() => {
     if (!chartReady()) return;
     const data = local.data;
     const c = color();
@@ -360,7 +461,9 @@ function Sparkline(props) {
     }
     const nextLen = data.length;
     if ((ci.data.labels?.length ?? 0) !== nextLen) {
-      ci.data.labels = Array.from({ length: nextLen }, (_, i) => String(i));
+      ci.data.labels = Array.from({
+        length: nextLen
+      }, (_, i) => String(i));
     }
     ci.data.datasets[0].data = data;
     ci.data.datasets[0].borderColor = c;
@@ -377,25 +480,34 @@ function Sparkline(props) {
     }
     ci.update("none");
   });
-  onCleanup2(() => {
+  onCleanup(() => {
     if (chartInstance) {
       chartInstance.destroy();
       chartInstance = null;
     }
   });
   const hasAccessibleName = () => !!local["aria-label"] || !!local["aria-labelledby"];
-  return <div
-    class={cn("h-full w-full min-h-[32px]", local.class)}
-    aria-hidden={hasAccessibleName() ? void 0 : "true"}
-    aria-label={local["aria-label"]}
-    aria-labelledby={local["aria-labelledby"]}
-    role={hasAccessibleName() ? "img" : void 0}
-  >
-			<canvas ref={canvasEl} />
-		</div>;
+  return (() => {
+    var _el$ = _tmpl$2(), _el$2 = _el$.firstChild;
+    var _ref$ = canvasEl;
+    typeof _ref$ === "function" ? use(_ref$, _el$2) : canvasEl = _el$2;
+    effect((_p$) => {
+      var _v$ = cn("h-full w-full min-h-[32px]", local.class), _v$2 = hasAccessibleName() ? void 0 : "true", _v$3 = local["aria-label"], _v$4 = local["aria-labelledby"], _v$5 = hasAccessibleName() ? "img" : void 0;
+      _v$ !== _p$.e && className(_el$, _p$.e = _v$);
+      _v$2 !== _p$.t && setAttribute(_el$, "aria-hidden", _p$.t = _v$2);
+      _v$3 !== _p$.a && setAttribute(_el$, "aria-label", _p$.a = _v$3);
+      _v$4 !== _p$.o && setAttribute(_el$, "aria-labelledby", _p$.o = _v$4);
+      _v$5 !== _p$.i && setAttribute(_el$, "role", _p$.i = _v$5);
+      return _p$;
+    }, {
+      e: void 0,
+      t: void 0,
+      a: void 0,
+      o: void 0,
+      i: void 0
+    });
+    return _el$;
+  })();
 }
 
-export {
-  Chart,
-  Sparkline
-};
+export { Chart, Sparkline };

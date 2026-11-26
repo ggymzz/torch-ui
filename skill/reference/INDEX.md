@@ -1,6 +1,6 @@
 # Torch UI Component Reference Index
 
-Generated: 2026-11-25
+Generated: 2026-11-26
 Total components: 90
 
 ## actions

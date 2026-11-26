@@ -16,10 +16,11 @@ import {
   HoverCardSeparator,
   HoverCardTrigger,
   SearchPalette
-} from "../chunk/EELVPOWI.jsx";
+} from "../chunk/3FQB3D4K.jsx";
+import "../chunk/7LKLFKHL.jsx";
 import {
   AlertDialog,
-  Dialog,
+  Dialog2 as Dialog,
   Drawer,
   Popover,
   PopoverAnchor,
@@ -37,8 +38,8 @@ import {
   TooltipPortal,
   TooltipRoot,
   TooltipTrigger
-} from "../chunk/5X6JRKCS.jsx";
-import "../chunk/N5KQYWCA.jsx";
+} from "../chunk/IKNH2HXI.jsx";
+import "../chunk/45MX2UXX.jsx";
 export {
   AlertDialog,
   ContextMenu,

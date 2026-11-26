@@ -1,4 +1,4 @@
-import { For, Show, createSignal, createEffect, onCleanup } from 'solid-js'
+import { For, Show, createSignal, createEffect, onCleanup, type Accessor } from 'solid-js'
 import { Select } from './Select'
 import { Input } from './Input'
 import { Button } from '../actions/Button'
@@ -46,12 +46,15 @@ export interface FilterBuilderProps {
 	onValueChange: (group: FilterGroup) => void
 }
 
+interface CrossDragState {
+	itemId: string
+	fromGroupId: string
+}
+
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 let _seq = 0
 const uid = (prefix: string) => `${prefix}-${++_seq}`
-
-const [activeCrossDrag, setActiveCrossDrag] = createSignal<{ itemId: string; fromGroupId: string } | null>(null)
 
 export function newGroup(logic: FilterLogic = 'and'): FilterGroup {
 	return { type: 'group', id: uid('g'), logic, items: [] }
@@ -131,7 +134,11 @@ function FilterDragOverlay(props: { label: string; startX: number; startY: numbe
 	let el: HTMLDivElement | undefined
 
 	const onMove = (e: PointerEvent) => { if (el) el.style.transform = `translate(${e.clientX - 16}px, ${e.clientY - 16}px)` }
-	const cleanup = () => document.removeEventListener('pointermove', onMove)
+	const cleanup = () => {
+		document.removeEventListener('pointermove', onMove)
+		document.removeEventListener('pointerup', cleanup)
+		document.removeEventListener('pointercancel', cleanup)
+	}
 	document.addEventListener('pointermove', onMove)
 	document.addEventListener('pointerup', cleanup, { once: true })
 	document.addEventListener('pointercancel', cleanup, { once: true })
@@ -276,6 +283,8 @@ interface GroupBlockProps {
 	onDragHandle?: (e: PointerEvent) => void
 	isDraggingActive?: boolean
 	onTransferItem?: (itemId: string, toGroupId: string) => void
+	activeCrossDrag: Accessor<CrossDragState | null>
+	onCrossDragStart: (itemId: string, fromGroupId: string) => void
 }
 
 function FilterGroupBlock(props: GroupBlockProps) {
@@ -289,7 +298,7 @@ function FilterGroupBlock(props: GroupBlockProps) {
 
 	const [dropHover, setDropHover] = createSignal(false)
 	const isCrossDropTarget = () => {
-		const cd = activeCrossDrag()
+		const cd = props.activeCrossDrag()
 		return cd !== null && cd.fromGroupId !== props.group.id
 	}
 
@@ -373,16 +382,13 @@ function FilterGroupBlock(props: GroupBlockProps) {
 				<For each={props.group.items}>
 					{(item) => {
 						const isActive = () => drag.activeId() === item.id
-						const transform = () => item.type === 'group' && activeCrossDrag() ? '' : drag.getTransform(item.id)
+						const transform = () => item.type === 'group' && props.activeCrossDrag() ? '' : drag.getTransform(item.id)
 						const startDrag = (e: PointerEvent) => {
 							overlayStartX = e.clientX; overlayStartY = e.clientY
 							const row = (e.target as HTMLElement).closest<HTMLElement>('[data-sortable-id]')
 							if (row) { const r = row.getBoundingClientRect(); overlayWidth = r.width; overlayHeight = r.height }
-							setActiveCrossDrag({ itemId: item.id, fromGroupId: props.group.id })
-							const clearCross = () => setActiveCrossDrag(null)
-							document.addEventListener('pointerup', clearCross, { once: true })
-							document.addEventListener('pointercancel', clearCross, { once: true })
 							drag.handlePointerDown(item.id, e)
+							if (drag.isDragging()) props.onCrossDragStart(item.id, props.group.id)
 						}
 						return (
 							<div
@@ -407,6 +413,8 @@ function FilterGroupBlock(props: GroupBlockProps) {
 											onDragHandle={startDrag}
 											isDraggingActive={drag.isDragging()}
 											onTransferItem={props.onTransferItem}
+											activeCrossDrag={props.activeCrossDrag}
+											onCrossDragStart={props.onCrossDragStart}
 										/>
 									}
 								>
@@ -432,7 +440,7 @@ function FilterGroupBlock(props: GroupBlockProps) {
 					onPointerEnter={() => setDropHover(true)}
 					onPointerLeave={() => setDropHover(false)}
 					onPointerUp={() => {
-						const cd = activeCrossDrag()
+						const cd = props.activeCrossDrag()
 						if (cd) props.onTransferItem?.(cd.itemId, props.group.id)
 						setDropHover(false)
 					}}
@@ -507,6 +515,29 @@ export function filterGroupToExpression(group: FilterGroup, fields: FilterField[
 // ── Main export ────────────────────────────────────────────────────────────
 
 export function FilterBuilder(props: FilterBuilderProps) {
+	const [activeCrossDrag, setActiveCrossDrag] = createSignal<CrossDragState | null>(null)
+	let cleanupCrossDrag: (() => void) | null = null
+
+	const clearCrossDrag = () => {
+		cleanupCrossDrag?.()
+		cleanupCrossDrag = null
+		setActiveCrossDrag(null)
+	}
+
+	const beginCrossDrag = (itemId: string, fromGroupId: string) => {
+		clearCrossDrag()
+		setActiveCrossDrag({ itemId, fromGroupId })
+		const onEnd = () => clearCrossDrag()
+		document.addEventListener('pointerup', onEnd, { once: true })
+		document.addEventListener('pointercancel', onEnd, { once: true })
+		cleanupCrossDrag = () => {
+			document.removeEventListener('pointerup', onEnd)
+			document.removeEventListener('pointercancel', onEnd)
+		}
+	}
+
+	onCleanup(clearCrossDrag)
+
 	const handleTransfer = (itemId: string, toGroupId: string) => {
 		const { root, item } = extractItem(props.value, itemId)
 		if (!item) return
@@ -521,6 +552,8 @@ export function FilterBuilder(props: FilterBuilderProps) {
 			depth={0}
 			onGroupChange={props.onValueChange}
 			onTransferItem={handleTransfer}
+			activeCrossDrag={activeCrossDrag}
+			onCrossDragStart={beginCrossDrag}
 		/>
 	)
 }

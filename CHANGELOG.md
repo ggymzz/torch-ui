@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`FilterBuilder`**: restored the documented public API from the `forms` and root barrels, including `FilterBuilder`, `newGroup`, `newRule`, `filterGroupToExpression`, and their public types. The API reference existed, but the package exports did not expose it.
+
+### Changed
+- **Release tooling**: the dormant tag-triggered publish workflow now installs from `package-lock.json` with `npm ci --workspaces=false`; package repository and issue metadata point to this fork while upstream authorship and licensing remain unchanged.
+
+### Fixed
+- **`FilterBuilder`**: moved cross-group drag state from a module-level signal into each `FilterBuilder` instance and forwarded it through nested groups. One builder could previously expose drop zones in every other builder; dropping there removed the item from the source tree but could not find the destination group, silently losing it. Cross-group state now starts only for primary-button drags, and document listeners are cleaned up on pointer completion, cancellation, and component disposal.
+
 ## [0.6.21-shopfaas.1] - 2026-11-26
 
 ### Removed

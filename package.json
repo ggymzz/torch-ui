@@ -34,14 +34,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sean-dowd-sr/torch-ui.git"
+    "url": "git+https://github.com/ggymzz/torch-ui.git"
   },
   "homepage": "https://torch-ui.dev",
   "engines": {
     "node": ">=18"
   },
   "bugs": {
-    "url": "https://github.com/sean-dowd-sr/torch-ui/issues"
+    "url": "https://github.com/ggymzz/torch-ui/issues"
   },
   "author": "Sean Dowd <sean.dowd.sr@gmail.com>",
   "license": "MIT",

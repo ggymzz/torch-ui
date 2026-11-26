@@ -1,9 +1,9 @@
 import {
   Copy
-} from "./5X6JRKCS.jsx";
+} from "./IKNH2HXI.jsx";
 import {
   cn
-} from "./N5KQYWCA.jsx";
+} from "./45MX2UXX.jsx";
 
 // src/components/typography/Code.tsx
 import { Show, splitProps } from "solid-js";

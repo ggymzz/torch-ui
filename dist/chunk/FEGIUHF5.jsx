@@ -1,20 +1,160 @@
 import {
+  LinkRoot
+} from "./7LKLFKHL.jsx";
+import {
   Button,
   CollapsibleContentStyled,
   CollapsibleRoot,
   CollapsibleTrigger,
+  DismissableLayer,
+  DropdownMenu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuIcon,
+  MenuItem,
+  MenuItemDescription,
+  MenuItemIndicator,
+  MenuItemLabel,
+  MenuPortal,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuRoot,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+  MenubarContext,
+  NavigationMenuContext,
+  Polymorphic,
+  Popper,
+  PopperArrow,
   Select,
+  SeparatorRoot,
+  TabsKeyboardDelegate,
+  __export,
+  access,
+  asArray,
+  callHandler,
+  combineStyle,
+  composeEventHandlers,
+  contains,
+  createControllableSignal,
+  createDomCollection,
+  createDomCollectionItem,
+  createGenerateId,
+  createInteractOutside,
+  createListState,
+  createSelectableCollection,
+  createSelectableItem,
+  filterNonNullable,
+  focusWithoutScrolling,
+  getFocusableTreeWalker,
+  handleDiffArray,
+  index_default,
+  isWebKit,
+  mergeDefaultProps,
+  mergeRefs,
+  noop,
   resolveLocale,
   useIcons,
-  useLocaleConfig
-} from "./5X6JRKCS.jsx";
+  useLocale,
+  useLocaleConfig,
+  useMenuContext,
+  useMenuRootContext,
+  useMenubarContext,
+  useNavigationMenuContext,
+  useOptionalMenuContext
+} from "./IKNH2HXI.jsx";
 import {
   cn
-} from "./N5KQYWCA.jsx";
+} from "./45MX2UXX.jsx";
 
 // src/components/navigation/Breadcrumbs.tsx
-import { For, Show, splitProps } from "solid-js";
-import { Breadcrumbs as KobalteBreadcrumbs } from "@kobalte/core/breadcrumbs";
+import { For, Show, splitProps as splitProps2 } from "solid-js";
+
+// node_modules/@kobalte/core/dist/chunk/K6ON3K7Z.js
+import { createComponent, mergeProps } from "solid-js/web";
+import { splitProps, createContext, useContext } from "solid-js";
+var breadcrumbs_exports = {};
+__export(breadcrumbs_exports, {
+  Breadcrumbs: () => Breadcrumbs,
+  Link: () => BreadcrumbsLink,
+  Root: () => BreadcrumbsRoot,
+  Separator: () => BreadcrumbsSeparator,
+  useBreadcrumbsContext: () => useBreadcrumbsContext
+});
+function BreadcrumbsLink(props) {
+  const [local, others] = splitProps(props, ["current", "disabled", "aria-current"]);
+  const ariaCurrent = () => {
+    if (!local.current) {
+      return void 0;
+    }
+    return local["aria-current"] || "page";
+  };
+  return createComponent(LinkRoot, mergeProps({
+    get disabled() {
+      return local.disabled || local.current;
+    },
+    get ["aria-current"]() {
+      return ariaCurrent();
+    },
+    get ["data-current"]() {
+      return local.current ? "" : void 0;
+    }
+  }, others));
+}
+var BreadcrumbsContext = createContext();
+function useBreadcrumbsContext() {
+  const context = useContext(BreadcrumbsContext);
+  if (context === void 0) {
+    throw new Error("[kobalte]: `useBreadcrumbsContext` must be used within a `Breadcrumbs.Root` component");
+  }
+  return context;
+}
+var BREADCRUMBS_INTL_TRANSLATIONS = {
+  // `aria-label` of the navigation.
+  breadcrumbs: "Breadcrumbs"
+};
+function BreadcrumbsRoot(props) {
+  const mergedProps = mergeDefaultProps({
+    separator: "/",
+    translations: BREADCRUMBS_INTL_TRANSLATIONS
+  }, props);
+  const [local, others] = splitProps(mergedProps, ["separator", "translations"]);
+  const context = {
+    separator: () => local.separator
+  };
+  return createComponent(BreadcrumbsContext.Provider, {
+    value: context,
+    get children() {
+      return createComponent(Polymorphic, mergeProps({
+        as: "nav",
+        get ["aria-label"]() {
+          return local.translations.breadcrumbs;
+        }
+      }, others));
+    }
+  });
+}
+function BreadcrumbsSeparator(props) {
+  const context = useBreadcrumbsContext();
+  return createComponent(Polymorphic, mergeProps({
+    as: "span",
+    "aria-hidden": "true"
+  }, props, {
+    get children() {
+      return props.children ?? context.separator();
+    }
+  }));
+}
+var Breadcrumbs = Object.assign(BreadcrumbsRoot, {
+  Link: BreadcrumbsLink,
+  Separator: BreadcrumbsSeparator
+});
+
+// src/components/navigation/Breadcrumbs.tsx
 function DefaultSeparator(props) {
   const icons = useIcons();
   return icons.chevronRight({
@@ -22,11 +162,11 @@ function DefaultSeparator(props) {
     "aria-hidden": "true"
   });
 }
-function Breadcrumbs(props) {
-  const [local] = splitProps(props, ["items", "separator", "inverted", "class"]);
+function Breadcrumbs2(props) {
+  const [local] = splitProps2(props, ["items", "separator", "inverted", "class"]);
   const separator = () => local.separator ?? <DefaultSeparator inverted={local.inverted} />;
   const inv = () => local.inverted ?? false;
-  return <KobalteBreadcrumbs class={cn("flex flex-wrap items-center gap-1 text-sm", local.class)}>
+  return <Breadcrumbs class={cn("flex flex-wrap items-center gap-1 text-sm", local.class)}>
 			<ol class="flex flex-wrap items-center gap-1">
 				<For each={local.items}>
 					{(item, i) => {
@@ -39,9 +179,9 @@ function Breadcrumbs(props) {
       }}
     >
 								<Show when={i() > 0}>
-									<KobalteBreadcrumbs.Separator class="flex shrink-0">
+									<Breadcrumbs.Separator class="flex shrink-0">
 										{separator()}
-									</KobalteBreadcrumbs.Separator>
+									</Breadcrumbs.Separator>
 								</Show>
 								<Show
       when={!!item.href && !isLast()}
@@ -52,7 +192,7 @@ function Breadcrumbs(props) {
 											{item.label}
 										</span>}
     >
-									<KobalteBreadcrumbs.Link
+									<Breadcrumbs.Link
       href={item.href}
       class={cn(
         "underline-offset-2 hover:underline",
@@ -60,25 +200,24 @@ function Breadcrumbs(props) {
       )}
     >
 										{item.label}
-									</KobalteBreadcrumbs.Link>
+									</Breadcrumbs.Link>
 								</Show>
 							</li>;
   }}
 				</For>
 			</ol>
-		</KobalteBreadcrumbs>;
+		</Breadcrumbs>;
 }
 
 // src/components/navigation/DropdownMenu.tsx
-import { splitProps as splitProps2 } from "solid-js";
-import { DropdownMenu as KobalteDropdownMenu } from "@kobalte/core/dropdown-menu";
-var _KbContent = KobalteDropdownMenu.Content;
-var _KbItem = KobalteDropdownMenu.Item;
-var _KbSeparator = KobalteDropdownMenu.Separator;
-var _KbTrigger = KobalteDropdownMenu.Trigger;
+import { splitProps as splitProps3 } from "solid-js";
+var _KbContent = DropdownMenu.Content;
+var _KbItem = DropdownMenu.Item;
+var _KbSeparator = DropdownMenu.Separator;
+var _KbTrigger = DropdownMenu.Trigger;
 function DropdownMenuContent(props) {
-  const [local, others] = splitProps2(props, ["class", "children"]);
-  return <KobalteDropdownMenu.Portal>
+  const [local, others] = splitProps3(props, ["class", "children"]);
+  return <DropdownMenu.Portal>
 			<_KbContent
     class={cn(
       "z-[80] min-w-[160px] rounded-lg border border-surface-border bg-surface-raised p-1 shadow-lg outline-none",
@@ -88,10 +227,10 @@ function DropdownMenuContent(props) {
   >
 				{local.children}
 			</_KbContent>
-		</KobalteDropdownMenu.Portal>;
+		</DropdownMenu.Portal>;
 }
 function DropdownMenuItem(props) {
-  const [local, others] = splitProps2(props, ["class", "children"]);
+  const [local, others] = splitProps3(props, ["class", "children"]);
   return <_KbItem
     class={cn(
       "flex cursor-pointer select-none items-center rounded-md px-2 py-1.5 text-sm text-ink-700 outline-none",
@@ -104,14 +243,14 @@ function DropdownMenuItem(props) {
 		</_KbItem>;
 }
 function DropdownMenuSeparator(props) {
-  const [local, others] = splitProps2(props, ["class"]);
+  const [local, others] = splitProps3(props, ["class"]);
   return <_KbSeparator
     class={cn("my-1 h-px border-none bg-surface-border", local.class)}
     {...others}
   />;
 }
 function DropdownMenuTrigger(props) {
-  const [local, others] = splitProps2(props, ["class", "children"]);
+  const [local, others] = splitProps3(props, ["class", "children"]);
   return <_KbTrigger
     class={cn(local.class)}
     {...others}
@@ -119,7 +258,7 @@ function DropdownMenuTrigger(props) {
 			{local.children}
 		</_KbTrigger>;
 }
-var DropdownMenu = Object.assign(KobalteDropdownMenu, {
+var DropdownMenu2 = Object.assign(DropdownMenu, {
   Trigger: DropdownMenuTrigger,
   Content: DropdownMenuContent,
   Item: DropdownMenuItem,
@@ -127,7 +266,7 @@ var DropdownMenu = Object.assign(KobalteDropdownMenu, {
 });
 
 // src/components/navigation/Pagination.tsx
-import { Show as Show2, For as For2, splitProps as splitProps3, createEffect, on, createSignal, createUniqueId, onMount, onCleanup } from "solid-js";
+import { Show as Show2, For as For2, splitProps as splitProps4, createEffect, on, createSignal, createUniqueId, onMount, onCleanup } from "solid-js";
 var DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50];
 var EN_LABELS = {
   navAriaLabel: "Pagination",
@@ -162,7 +301,7 @@ function formatPage(tmpl, p) {
   return tmpl.replace("{page}", String(p));
 }
 function Pagination(props) {
-  const [local, others] = splitProps3(props, [
+  const [local, others] = splitProps4(props, [
     "page",
     "totalPages",
     "onPageChange",
@@ -397,10 +536,473 @@ function Pagination(props) {
 }
 
 // src/components/navigation/Tabs.tsx
-import { For as For3, splitProps as splitProps4 } from "solid-js";
-import { Tabs as KobalteTabs } from "@kobalte/core/tabs";
-function Tabs(props) {
-  const [local, others] = splitProps4(props, [
+import { For as For3, splitProps as splitProps6 } from "solid-js";
+
+// node_modules/@kobalte/core/dist/chunk/7DPKSDZL.js
+import { createComponent as createComponent2, mergeProps as mergeProps2, memo } from "solid-js/web";
+import { createContext as createContext2, useContext as useContext2, createSignal as createSignal2, splitProps as splitProps5, createEffect as createEffect3, on as on2, onCleanup as onCleanup3, Show as Show3, createUniqueId as createUniqueId2, createMemo, mergeProps as mergeProps$1 } from "solid-js";
+
+// node_modules/@solid-primitives/resize-observer/dist/index.js
+import { createEffect as createEffect2, onCleanup as onCleanup2, sharedConfig } from "solid-js";
+import { isServer } from "solid-js/web";
+function makeResizeObserver(callback, options) {
+  if (isServer) {
+    return { observe: noop, unobserve: noop };
+  }
+  const observer = new ResizeObserver(callback);
+  onCleanup2(observer.disconnect.bind(observer));
+  return {
+    observe: (ref) => observer.observe(ref, options),
+    unobserve: observer.unobserve.bind(observer)
+  };
+}
+function createResizeObserver(targets, onResize, options) {
+  if (isServer)
+    return;
+  const previousMap = /* @__PURE__ */ new WeakMap(), { observe, unobserve } = makeResizeObserver((entries) => {
+    for (const entry of entries) {
+      const { contentRect, target } = entry, width = Math.round(contentRect.width), height = Math.round(contentRect.height), previous = previousMap.get(target);
+      if (!previous || previous.width !== width || previous.height !== height) {
+        onResize(contentRect, target, entry);
+        previousMap.set(target, { width, height });
+      }
+    }
+  }, options);
+  createEffect2((prev) => {
+    const refs = filterNonNullable(asArray(access(targets)));
+    handleDiffArray(refs, prev, observe, unobserve);
+    return refs;
+  }, []);
+}
+
+// node_modules/@kobalte/core/dist/chunk/7DPKSDZL.js
+var tabs_exports = {};
+__export(tabs_exports, {
+  Content: () => TabsContent,
+  Indicator: () => TabsIndicator,
+  List: () => TabsList,
+  Root: () => TabsRoot,
+  Tabs: () => Tabs,
+  Trigger: () => TabsTrigger,
+  useTabsContext: () => useTabsContext
+});
+var TabsContext = createContext2();
+function useTabsContext() {
+  const context = useContext2(TabsContext);
+  if (context === void 0) {
+    throw new Error("[kobalte]: `useTabsContext` must be used within a `Tabs` component");
+  }
+  return context;
+}
+function TabsContent(props) {
+  const [ref, setRef] = createSignal2();
+  const context = useTabsContext();
+  const [local, others] = splitProps5(props, ["ref", "id", "value", "forceMount"]);
+  const [tabIndex, setTabIndex] = createSignal2(0);
+  const id = () => local.id ?? context.generateContentId(local.value);
+  const isSelected = () => context.listState().selectedKey() === local.value;
+  const {
+    present
+  } = index_default({
+    show: () => local.forceMount || isSelected(),
+    element: () => ref() ?? null
+  });
+  createEffect3(on2([() => ref(), () => present()], ([ref2, isPresent]) => {
+    if (ref2 == null || !isPresent) {
+      return;
+    }
+    const updateTabIndex = () => {
+      const walker = getFocusableTreeWalker(ref2, {
+        tabbable: true
+      });
+      setTabIndex(walker.nextNode() ? void 0 : 0);
+    };
+    updateTabIndex();
+    const observer = new MutationObserver(updateTabIndex);
+    observer.observe(ref2, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["tabindex", "disabled"]
+    });
+    onCleanup3(() => {
+      observer.disconnect();
+    });
+  }));
+  createEffect3(on2([() => local.value, id], ([value, id2]) => {
+    context.contentIdsMap().set(value, id2);
+  }));
+  return createComponent2(Show3, {
+    get when() {
+      return present();
+    },
+    get children() {
+      return createComponent2(Polymorphic, mergeProps2({
+        as: "div",
+        ref(r$) {
+          const _ref$ = mergeRefs(setRef, local.ref);
+          typeof _ref$ === "function" && _ref$(r$);
+        },
+        get id() {
+          return id();
+        },
+        role: "tabpanel",
+        get tabIndex() {
+          return tabIndex();
+        },
+        get ["aria-labelledby"]() {
+          return context.triggerIdsMap().get(local.value);
+        },
+        get ["data-orientation"]() {
+          return context.orientation();
+        },
+        get ["data-selected"]() {
+          return isSelected() ? "" : void 0;
+        }
+      }, others));
+    }
+  });
+}
+function TabsIndicator(props) {
+  const context = useTabsContext();
+  const [local, others] = splitProps5(props, ["style"]);
+  const [style, setStyle] = createSignal2();
+  const {
+    direction
+  } = useLocale();
+  const computeStyle = () => {
+    const selectedTab = context.selectedTab();
+    if (selectedTab == null || selectedTab.getClientRects().length === 0) {
+      return;
+    }
+    const styleObj = {
+      transform: void 0,
+      width: void 0,
+      height: void 0,
+      transition: style() == null ? "none" : void 0
+    };
+    const offset = direction() === "rtl" ? -1 * (selectedTab.offsetParent?.offsetWidth - selectedTab.offsetWidth - selectedTab.offsetLeft) : selectedTab.offsetLeft;
+    styleObj.transform = context.orientation() === "vertical" ? `translateY(${selectedTab.offsetTop}px)` : `translateX(${offset}px)`;
+    if (context.orientation() === "horizontal") {
+      styleObj.width = `${selectedTab.offsetWidth}px`;
+    } else {
+      styleObj.height = `${selectedTab.offsetHeight}px`;
+    }
+    setStyle(styleObj);
+  };
+  createEffect3(on2([context.selectedTab, context.orientation, direction], () => {
+    if (style() != null) {
+      computeStyle();
+    }
+  }, {
+    defer: true
+  }));
+  const [resizing, setResizing] = createSignal2(false);
+  let timeout = null;
+  let prevTarget = null;
+  createResizeObserver(context.selectedTab, (_, t) => {
+    if (prevTarget !== t) {
+      prevTarget = t;
+      computeStyle();
+      return;
+    }
+    setResizing(true);
+    if (timeout)
+      clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      timeout = null;
+      setResizing(false);
+    }, 1);
+    computeStyle();
+  });
+  return createComponent2(Polymorphic, mergeProps2({
+    as: "div",
+    role: "presentation",
+    get style() {
+      return combineStyle(style() ?? {
+        visibility: "hidden"
+      }, local.style);
+    },
+    get ["data-orientation"]() {
+      return context.orientation();
+    },
+    get ["data-resizing"]() {
+      return resizing();
+    }
+  }, others));
+}
+function TabsList(props) {
+  let ref;
+  const context = useTabsContext();
+  const [local, others] = splitProps5(props, ["ref", "onKeyDown", "onMouseDown", "onFocusIn", "onFocusOut"]);
+  const {
+    direction
+  } = useLocale();
+  const delegate = new TabsKeyboardDelegate(() => context.listState().collection(), direction, context.orientation);
+  const selectableCollection = createSelectableCollection({
+    selectionManager: () => context.listState().selectionManager(),
+    keyboardDelegate: () => delegate,
+    selectOnFocus: () => context.activationMode() === "automatic",
+    shouldFocusWrap: false,
+    // handled by the keyboard delegate
+    disallowEmptySelection: true
+  }, () => ref);
+  createEffect3(() => {
+    if (ref == null) {
+      return;
+    }
+    const selectedTab = ref.querySelector(`[data-key="${context.listState().selectedKey()}"]`);
+    if (selectedTab != null) {
+      context.setSelectedTab(selectedTab);
+    }
+  });
+  return createComponent2(Polymorphic, mergeProps2({
+    as: "div",
+    ref(r$) {
+      const _ref$ = mergeRefs((el) => ref = el, local.ref);
+      typeof _ref$ === "function" && _ref$(r$);
+    },
+    role: "tablist",
+    get ["aria-orientation"]() {
+      return context.orientation();
+    },
+    get ["data-orientation"]() {
+      return context.orientation();
+    },
+    get onKeyDown() {
+      return composeEventHandlers([local.onKeyDown, selectableCollection.onKeyDown]);
+    },
+    get onMouseDown() {
+      return composeEventHandlers([local.onMouseDown, selectableCollection.onMouseDown]);
+    },
+    get onFocusIn() {
+      return composeEventHandlers([local.onFocusIn, selectableCollection.onFocusIn]);
+    },
+    get onFocusOut() {
+      return composeEventHandlers([local.onFocusOut, selectableCollection.onFocusOut]);
+    }
+  }, others));
+}
+function createSingleSelectListState(props) {
+  const [selectedKey, setSelectedKey] = createControllableSignal({
+    value: () => access(props.selectedKey),
+    defaultValue: () => access(props.defaultSelectedKey),
+    onChange: (value) => props.onSelectionChange?.(value)
+  });
+  const selectedKeys = createMemo(() => {
+    const selection = selectedKey();
+    return selection != null ? [selection] : [];
+  });
+  const [, defaultCreateListStateProps] = splitProps5(props, [
+    "onSelectionChange"
+  ]);
+  const createListStateProps = mergeProps$1(defaultCreateListStateProps, {
+    selectionMode: "single",
+    disallowEmptySelection: true,
+    allowDuplicateSelectionEvents: true,
+    selectedKeys,
+    onSelectionChange: (keys) => {
+      const key = keys.values().next().value;
+      if (key === void 0) {
+        return;
+      }
+      if (key === selectedKey()) {
+        props.onSelectionChange?.(key);
+      }
+      setSelectedKey(key);
+    }
+  });
+  const { collection, selectionManager } = createListState(createListStateProps);
+  const selectedItem = createMemo(() => {
+    const selection = selectedKey();
+    return selection != null ? collection().getItem(selection) : void 0;
+  });
+  return {
+    collection,
+    selectionManager,
+    selectedKey,
+    setSelectedKey,
+    selectedItem
+  };
+}
+function TabsRoot(props) {
+  const defaultId = `tabs-${createUniqueId2()}`;
+  const mergedProps = mergeDefaultProps({
+    id: defaultId,
+    orientation: "horizontal",
+    activationMode: "automatic"
+  }, props);
+  const [local, others] = splitProps5(mergedProps, ["value", "defaultValue", "onChange", "orientation", "activationMode", "disabled"]);
+  const [items, setItems] = createSignal2([]);
+  const [selectedTab, setSelectedTab] = createSignal2();
+  const {
+    DomCollectionProvider
+  } = createDomCollection({
+    items,
+    onItemsChange: setItems
+  });
+  const listState = createSingleSelectListState({
+    selectedKey: () => local.value,
+    defaultSelectedKey: () => local.defaultValue,
+    onSelectionChange: (key) => local.onChange?.(String(key)),
+    dataSource: items
+  });
+  let lastSelectedKey = listState.selectedKey();
+  createEffect3(on2([() => listState.selectionManager(), () => listState.collection(), () => listState.selectedKey()], ([selectionManager, collection, currentSelectedKey]) => {
+    let selectedKey = currentSelectedKey;
+    if (selectionManager.isEmpty() || selectedKey == null || !collection.getItem(selectedKey)) {
+      selectedKey = collection.getFirstKey();
+      let selectedItem = selectedKey != null ? collection.getItem(selectedKey) : void 0;
+      while (selectedItem?.disabled && selectedItem.key !== collection.getLastKey()) {
+        selectedKey = collection.getKeyAfter(selectedItem.key);
+        selectedItem = selectedKey != null ? collection.getItem(selectedKey) : void 0;
+      }
+      if (selectedItem?.disabled && selectedKey === collection.getLastKey()) {
+        selectedKey = collection.getFirstKey();
+      }
+      if (selectedKey != null) {
+        selectionManager.setSelectedKeys([selectedKey]);
+      }
+    }
+    if (selectionManager.focusedKey() == null || !selectionManager.isFocused() && selectedKey !== lastSelectedKey) {
+      selectionManager.setFocusedKey(selectedKey);
+    }
+    lastSelectedKey = selectedKey;
+  }));
+  const triggerIdsMap = /* @__PURE__ */ new Map();
+  const contentIdsMap = /* @__PURE__ */ new Map();
+  const context = {
+    isDisabled: () => local.disabled ?? false,
+    orientation: () => local.orientation,
+    activationMode: () => local.activationMode,
+    triggerIdsMap: () => triggerIdsMap,
+    contentIdsMap: () => contentIdsMap,
+    listState: () => listState,
+    selectedTab,
+    setSelectedTab,
+    generateTriggerId: (value) => `${others.id}-trigger-${value}`,
+    generateContentId: (value) => `${others.id}-content-${value}`
+  };
+  return createComponent2(DomCollectionProvider, {
+    get children() {
+      return createComponent2(TabsContext.Provider, {
+        value: context,
+        get children() {
+          return createComponent2(Polymorphic, mergeProps2({
+            as: "div",
+            get ["data-orientation"]() {
+              return context.orientation();
+            }
+          }, others));
+        }
+      });
+    }
+  });
+}
+function TabsTrigger(props) {
+  let ref;
+  const context = useTabsContext();
+  const mergedProps = mergeDefaultProps({
+    type: "button"
+  }, props);
+  const [local, others] = splitProps5(mergedProps, ["ref", "id", "value", "disabled", "onPointerDown", "onPointerUp", "onClick", "onKeyDown", "onMouseDown", "onFocus"]);
+  const id = () => local.id ?? context.generateTriggerId(local.value);
+  const isHighlighted = () => context.listState().selectionManager().focusedKey() === local.value;
+  const isDisabled = () => local.disabled || context.isDisabled();
+  const contentId = () => context.contentIdsMap().get(local.value);
+  createDomCollectionItem({
+    getItem: () => ({
+      ref: () => ref,
+      type: "item",
+      key: local.value,
+      textValue: "",
+      // not applicable here
+      disabled: isDisabled()
+    })
+  });
+  const selectableItem = createSelectableItem({
+    key: () => local.value,
+    selectionManager: () => context.listState().selectionManager(),
+    disabled: isDisabled
+  }, () => ref);
+  const onClick = (e) => {
+    if (isWebKit()) {
+      focusWithoutScrolling(e.currentTarget);
+    }
+  };
+  createEffect3(on2([() => local.value, id], ([value, id2]) => {
+    context.triggerIdsMap().set(value, id2);
+  }));
+  return createComponent2(Polymorphic, mergeProps2({
+    as: "button",
+    ref(r$) {
+      const _ref$ = mergeRefs((el) => ref = el, local.ref);
+      typeof _ref$ === "function" && _ref$(r$);
+    },
+    get id() {
+      return id();
+    },
+    role: "tab",
+    get tabIndex() {
+      return memo(() => !!!isDisabled())() ? selectableItem.tabIndex() : void 0;
+    },
+    get disabled() {
+      return isDisabled();
+    },
+    get ["aria-selected"]() {
+      return selectableItem.isSelected();
+    },
+    get ["aria-disabled"]() {
+      return isDisabled() || void 0;
+    },
+    get ["aria-controls"]() {
+      return memo(() => !!selectableItem.isSelected())() ? contentId() : void 0;
+    },
+    get ["data-key"]() {
+      return selectableItem.dataKey();
+    },
+    get ["data-orientation"]() {
+      return context.orientation();
+    },
+    get ["data-selected"]() {
+      return selectableItem.isSelected() ? "" : void 0;
+    },
+    get ["data-highlighted"]() {
+      return isHighlighted() ? "" : void 0;
+    },
+    get ["data-disabled"]() {
+      return isDisabled() ? "" : void 0;
+    },
+    get onPointerDown() {
+      return composeEventHandlers([local.onPointerDown, selectableItem.onPointerDown]);
+    },
+    get onPointerUp() {
+      return composeEventHandlers([local.onPointerUp, selectableItem.onPointerUp]);
+    },
+    get onClick() {
+      return composeEventHandlers([local.onClick, selectableItem.onClick, onClick]);
+    },
+    get onKeyDown() {
+      return composeEventHandlers([local.onKeyDown, selectableItem.onKeyDown]);
+    },
+    get onMouseDown() {
+      return composeEventHandlers([local.onMouseDown, selectableItem.onMouseDown]);
+    },
+    get onFocus() {
+      return composeEventHandlers([local.onFocus, selectableItem.onFocus]);
+    }
+  }, others));
+}
+var Tabs = Object.assign(TabsRoot, {
+  Content: TabsContent,
+  Indicator: TabsIndicator,
+  List: TabsList,
+  Trigger: TabsTrigger
+});
+
+// src/components/navigation/Tabs.tsx
+function Tabs2(props) {
+  const [local, others] = splitProps6(props, [
     "tabs",
     "value",
     "defaultValue",
@@ -421,31 +1023,31 @@ function Tabs(props) {
     return v && v.length > 0 ? v : void 0;
   };
   return <div class={cn("mb-6 border-b border-surface-border", local.class)}>
-			<KobalteTabs
+			<Tabs
     value={isControlled() ? normalizedValue() : void 0}
     defaultValue={!isControlled() ? local.defaultValue ?? local.tabs[0]?.id : void 0}
     onChange={local.onValueChange}
     {...others}
   >
-				<KobalteTabs.List
+				<Tabs.List
     class="flex w-full flex-nowrap gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0"
     aria-label={local.ariaLabel ?? (zh() ? "\u6807\u7B7E\u9875" : "Tabs")}
   >
 					<For3 each={local.tabs}>
-						{(tab) => <KobalteTabs.Trigger
+						{(tab) => <Tabs.Trigger
     value={tab.id}
     class="shrink-0 whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-ink-500 transition-colors hover:border-primary-300 hover:text-primary-700 data-[selected]:border-primary-500 data-[selected]:bg-transparent data-[selected]:text-primary-600 data-[selected]:shadow-none"
   >
 								{tab.label}
-							</KobalteTabs.Trigger>}
+							</Tabs.Trigger>}
 					</For3>
-				</KobalteTabs.List>
-			</KobalteTabs>
+				</Tabs.List>
+			</Tabs>
 		</div>;
 }
-function TabsList(props) {
-  const [local, others] = splitProps4(props, ["class"]);
-  return <KobalteTabs.List
+function TabsList2(props) {
+  const [local, others] = splitProps6(props, ["class"]);
+  return <Tabs.List
     class={cn(
       "inline-flex items-center gap-1 rounded-lg border border-surface-border bg-surface-raised p-1",
       local.class
@@ -453,9 +1055,9 @@ function TabsList(props) {
     {...others}
   />;
 }
-function TabsTrigger(props) {
-  const [local, others] = splitProps4(props, ["class"]);
-  return <KobalteTabs.Trigger
+function TabsTrigger2(props) {
+  const [local, others] = splitProps6(props, ["class"]);
+  return <Tabs.Trigger
     class={cn(
       "rounded-md px-3 py-1.5 text-xs font-medium text-ink-500 transition-colors",
       "data-[selected]:bg-surface-overlay data-[selected]:text-ink-900",
@@ -465,23 +1067,22 @@ function TabsTrigger(props) {
     {...others}
   />;
 }
-function TabsContent(props) {
-  const [local, others] = splitProps4(props, ["class"]);
-  return <KobalteTabs.Content
+function TabsContent2(props) {
+  const [local, others] = splitProps6(props, ["class"]);
+  return <Tabs.Content
     class={cn("mt-4", local.class)}
     {...others}
   />;
 }
 
 // src/components/navigation/ViewSwitcher.tsx
-import { For as For4, Show as Show3, createEffect as createEffect2, createMemo, createSignal as createSignal2, onCleanup as onCleanup2, onMount as onMount2, splitProps as splitProps5 } from "solid-js";
-import { DropdownMenu as KobalteDropdownMenu2 } from "@kobalte/core/dropdown-menu";
+import { For as For4, Show as Show4, createEffect as createEffect4, createMemo as createMemo2, createSignal as createSignal3, onCleanup as onCleanup4, onMount as onMount2, splitProps as splitProps7 } from "solid-js";
 var DIVIDER_WIDTH = 1;
 var ESTIMATED_TAB_WIDTH = 80;
 var OVERFLOW_TRIGGER_WIDTH = 100;
 var ADD_BUTTON_WIDTH = 40;
 function ViewSwitcher(props) {
-  const [local] = splitProps5(props, [
+  const [local] = splitProps7(props, [
     "views",
     "activeId",
     "onValueChange",
@@ -496,7 +1097,7 @@ function ViewSwitcher(props) {
   const icons = useIcons();
   const contextLocale = useLocaleConfig();
   const zh = () => resolveLocale(void 0, contextLocale) === "zh";
-  const [dynamicMax, setDynamicMax] = createSignal2(null);
+  const [dynamicMax, setDynamicMax] = createSignal3(null);
   let containerRef;
   const widthCache = /* @__PURE__ */ new Map();
   let lastContainerWidth = 0;
@@ -507,12 +1108,12 @@ function ViewSwitcher(props) {
     const d = dynamicMax();
     return d != null ? Math.max(d, 1) : local.views.length;
   };
-  const measureViews = createMemo(() => {
+  const measureViews = createMemo2(() => {
     const pinned = local.views.filter((v) => v.pinned);
     const unpinned = local.views.filter((v) => !v.pinned);
     return [...pinned, ...unpinned];
   });
-  const renderViews = createMemo(() => {
+  const renderViews = createMemo2(() => {
     const sorted = measureViews();
     const max = maxVisible();
     if (max <= 0) return sorted;
@@ -522,13 +1123,13 @@ function ViewSwitcher(props) {
     [result[max - 1], result[activeIdx]] = [result[activeIdx], result[max - 1]];
     return result;
   });
-  const visibleAndOverflow = createMemo(() => {
+  const visibleAndOverflow = createMemo2(() => {
     const all = renderViews();
     const max = Math.min(maxVisible(), all.length);
     return { visible: all.slice(0, max), overflow: all.slice(max) };
   });
-  const visibleViews = createMemo(() => visibleAndOverflow().visible);
-  const overflowViews = createMemo(() => visibleAndOverflow().overflow);
+  const visibleViews = createMemo2(() => visibleAndOverflow().visible);
+  const overflowViews = createMemo2(() => visibleAndOverflow().overflow);
   const fitCount = (views, available, reserved) => {
     const divW = dividerWidth();
     let total = 0;
@@ -581,13 +1182,13 @@ function ViewSwitcher(props) {
     fontsReady?.then(() => {
       if (!cancelled) scheduleMeasure(true);
     });
-    onCleanup2(() => {
+    onCleanup4(() => {
       cancelled = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
     });
   });
-  createEffect2(() => {
+  createEffect4(() => {
     if (local.maxVisible != null) return;
     let acc = local.views.length;
     for (const v of local.views) {
@@ -596,7 +1197,7 @@ function ViewSwitcher(props) {
     void acc;
     scheduleMeasure(true);
   });
-  createEffect2(() => {
+  createEffect4(() => {
     const ids = new Set(local.views.map((v) => v.id));
     for (const key of widthCache.keys()) {
       if (!ids.has(key)) widthCache.delete(key);
@@ -656,54 +1257,54 @@ function ViewSwitcher(props) {
         onKeyDown={onTabKeyDown}
         onClick={() => local.onValueChange(view.id)}
       >
-											<Show3 when={view.pinned}>
+											<Show4 when={view.pinned}>
 												{icons.pin({ width: 12, height: 12, class: "shrink-0 text-ink-400", "aria-hidden": "true" })}
-											</Show3>
+											</Show4>
 											<span class="min-w-0 truncate">{view.label}</span>
-											<Show3 when={typeof view.count === "number"}>
+											<Show4 when={typeof view.count === "number"}>
 												<span class="shrink-0 rounded-full bg-surface-overlay/80 px-2 py-0.5 text-xs font-semibold text-ink-600">
 													{view.count}
 												</span>
-											</Show3>
+											</Show4>
 										</button>
-										<Show3 when={isEmbedded() && !isLastVisible() && !hideDivider()}>
+										<Show4 when={isEmbedded() && !isLastVisible() && !hideDivider()}>
 											<span class="w-px bg-surface-border" role="presentation" aria-hidden="true" />
-										</Show3>
+										</Show4>
 									</>;
     }}
 						</For4>
-						<Show3 when={ov.length > 0}>
-							<KobalteDropdownMenu2>
-								<KobalteDropdownMenu2.Trigger as="button" type="button" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-ink-600 hover:bg-surface-raised hover:text-ink-900">
+						<Show4 when={ov.length > 0}>
+							<DropdownMenu>
+								<DropdownMenu.Trigger as="button" type="button" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-ink-600 hover:bg-surface-raised hover:text-ink-900">
 									{local.moreLabel ?? (zh() ? "\u66F4\u591A" : "More")}
 									<span class="rounded-full bg-surface-overlay px-2 py-0.5 text-xs font-semibold text-ink-600">
 										{ov.length}
 									</span>
-								</KobalteDropdownMenu2.Trigger>
+								</DropdownMenu.Trigger>
 								<DropdownMenuContent>
 									<For4 each={ov}>
 										{(view) => <DropdownMenuItem onSelect={() => local.onValueChange(view.id)}>
 												<div class="flex w-full items-center justify-between gap-3">
 													<div class="flex min-w-0 flex-1 items-center gap-2">
-														<Show3 when={view.pinned}>
+														<Show4 when={view.pinned}>
 															{icons.pin({ width: 12, height: 12, class: "shrink-0 text-ink-400", "aria-hidden": "true" })}
-														</Show3>
+														</Show4>
 														<span class="truncate">{view.label}</span>
 													</div>
-													<Show3 when={typeof view.count === "number"}>
+													<Show4 when={typeof view.count === "number"}>
 														<span class="shrink-0 rounded-full bg-surface-overlay px-2 py-0.5 text-xs font-semibold text-ink-600">
 															{view.count}
 														</span>
-													</Show3>
+													</Show4>
 												</div>
 											</DropdownMenuItem>}
 									</For4>
 								</DropdownMenuContent>
-							</KobalteDropdownMenu2>
-						</Show3>
+							</DropdownMenu>
+						</Show4>
 					</>;
   })()}
-			<Show3 when={local.onAdd}>
+			<Show4 when={local.onAdd}>
 				<Button
     iconOnly
     variant="ghost"
@@ -713,12 +1314,12 @@ function ViewSwitcher(props) {
     onClick={local.onAdd}
     class="ml-2 self-center h-7 w-7 hover:bg-surface-raised hover:text-ink-900"
   />
-			</Show3>
+			</Show4>
 		</div>;
 }
 
 // src/components/navigation/Sidebar.tsx
-import { splitProps as splitProps6, Show as Show4, For as For5 } from "solid-js";
+import { splitProps as splitProps8, Show as Show5, For as For5 } from "solid-js";
 import { createStore } from "solid-js/store";
 function hasActiveItem(items) {
   for (const item of items) {
@@ -735,7 +1336,7 @@ function Sidebar(props) {
   const icons = useIcons();
   const contextLocale = useLocaleConfig();
   const zh = () => resolveLocale(void 0, contextLocale) === "zh";
-  const [local, others] = splitProps6(props, [
+  const [local, others] = splitProps8(props, [
     "header",
     "items",
     "groups",
@@ -835,23 +1436,23 @@ function Sidebar(props) {
     );
     const ItemContent = () => <>
 
-				<Show4 when={item.icon && (local.showIcons ?? true)}>
+				<Show5 when={item.icon && (local.showIcons ?? true)}>
 
 					<div class={iconClass()}>{item.icon}</div>
 
-				</Show4>
+				</Show5>
 
-				<Show4 when={!local.collapsed}>
+				<Show5 when={!local.collapsed}>
 
 					<span class="truncate">{item.label}</span>
 
-				</Show4>
+				</Show5>
 
-				<Show4 when={item.badge != null && (local.showBadges ?? true) && !local.collapsed}>
+				<Show5 when={item.badge != null && (local.showBadges ?? true) && !local.collapsed}>
 
 					<span class={badgeClass()}>{item.badge}</span>
 
-				</Show4>
+				</Show5>
 
 			</>;
     if (item.items && item.items.length > 0) {
@@ -871,7 +1472,7 @@ function Sidebar(props) {
 
 								</button>}
 
-						<Show4 when={!local.collapsed}>
+						<Show5 when={!local.collapsed}>
 
 							<ul class="ml-4 space-y-0.5">
 
@@ -883,7 +1484,7 @@ function Sidebar(props) {
 
 							</ul>
 
-						</Show4>
+						</Show5>
 
 					</div>
 
@@ -948,7 +1549,7 @@ function Sidebar(props) {
     }
     return <div class="mb-2">
 
-				<Show4 when={group.title && !local.collapsed}>
+				<Show5 when={group.title && !local.collapsed}>
 
 					<p class="px-2 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-ink-400 select-none">
 
@@ -956,7 +1557,7 @@ function Sidebar(props) {
 
 					</p>
 
-				</Show4>
+				</Show5>
 
 				<ul class="space-y-0.5">
 
@@ -972,23 +1573,23 @@ function Sidebar(props) {
   };
   return <div class={sidebarClass()} {...others}>
 
-			<Show4 when={local.header}>
+			<Show5 when={local.header}>
 
 				<div class="shrink-0">{local.header}</div>
 
-			</Show4>
+			</Show5>
 
-			<Show4 when={local.title && local.showTitle !== false || local.collapsible}>
+			<Show5 when={local.title && local.showTitle !== false || local.collapsible}>
 
 				<div class={titleClass()}>
 
-					<Show4 when={!local.collapsed && local.title && local.showTitle !== false}>
+					<Show5 when={!local.collapsed && local.title && local.showTitle !== false}>
 
 						<span class="text-base font-semibold text-ink-900 truncate">{local.title}</span>
 
-					</Show4>
+					</Show5>
 
-					<Show4 when={local.collapsible}>
+					<Show5 when={local.collapsible}>
 
 						<button
     type="button"
@@ -1001,11 +1602,11 @@ function Sidebar(props) {
 
 						</button>
 
-					</Show4>
+					</Show5>
 
 				</div>
 
-			</Show4>
+			</Show5>
 
 
 
@@ -1014,7 +1615,7 @@ function Sidebar(props) {
     aria-label={local.title || (zh() ? "\u4FA7\u8FB9\u680F\u5BFC\u822A" : "Sidebar navigation")}
   >
 
-				<Show4 when={local.groups} fallback={<ul class={local.variant === "padded" ? "space-y-1" : "space-y-0.5"} role="list">
+				<Show5 when={local.groups} fallback={<ul class={local.variant === "padded" ? "space-y-1" : "space-y-0.5"} role="list">
 
 						<For5 each={local.items}>
 
@@ -1030,13 +1631,13 @@ function Sidebar(props) {
 
 					</For5>
 
-				</Show4>
+				</Show5>
 
 			</nav>
 
 
 
-			<Show4 when={local.footer}>
+			<Show5 when={local.footer}>
 
 				<div class={footerClass()}>
 
@@ -1044,14 +1645,246 @@ function Sidebar(props) {
 
 				</div>
 
-			</Show4>
+			</Show5>
 
 		</div>;
 }
 
 // src/components/navigation/NavigationMenu.tsx
-import { splitProps as splitProps7, Show as Show5, onMount as onMount3 } from "solid-js";
-import { Menubar as KobalteMenuBar } from "@kobalte/core/menubar";
+import { splitProps as splitProps10, Show as Show6, onMount as onMount3 } from "solid-js";
+
+// node_modules/@kobalte/core/dist/chunk/F7TEHGBS.js
+import { createComponent as createComponent3, mergeProps as mergeProps3, isServer as isServer2 } from "solid-js/web";
+import { splitProps as splitProps9, createUniqueId as createUniqueId3, createSignal as createSignal4, createMemo as createMemo3, createEffect as createEffect5, onCleanup as onCleanup5 } from "solid-js";
+function MenubarMenu(props) {
+  const menubarContext = useMenubarContext();
+  const mergedProps = mergeDefaultProps({
+    modal: false
+  }, props);
+  const [local, others] = splitProps9(mergedProps, ["value"]);
+  const uniqueid = createUniqueId3();
+  const defaultId = menubarContext.generateId(`menubar-menu-${uniqueid}`);
+  const mergedPropsWithId = mergeDefaultProps({
+    id: defaultId
+  }, others);
+  return createComponent3(MenuRoot, mergeProps3({
+    get value() {
+      return local.value ?? uniqueid;
+    }
+  }, mergedPropsWithId));
+}
+function MenubarRoot(props) {
+  let ref;
+  const defaultId = `menubar-${createUniqueId3()}`;
+  const mergedProps = mergeDefaultProps({
+    id: defaultId,
+    loop: true,
+    orientation: "horizontal"
+  }, props);
+  const [local, others] = splitProps9(mergedProps, ["ref", "value", "defaultValue", "onValueChange", "loop", "focusOnAlt", "autoFocusMenu", "onAutoFocusMenuChange", "orientation"]);
+  const [value, setValue] = createControllableSignal({
+    value: () => local.value,
+    defaultValue: () => local.defaultValue,
+    onChange: (value2) => local.onValueChange?.(value2)
+  });
+  const [lastValue, setLastValue] = createSignal4();
+  const [menuRefs, setMenuRefs] = createSignal4(/* @__PURE__ */ new Map());
+  const [autoFocusMenu, setAutoFocusMenu] = createControllableSignal({
+    value: () => local.autoFocusMenu,
+    defaultValue: () => false,
+    onChange: local.onAutoFocusMenuChange
+  });
+  const expanded = () => {
+    return value() && autoFocusMenu() && !value()?.includes("link-trigger-");
+  };
+  const dataset = createMemo3(() => ({
+    "data-expanded": expanded() ? "" : void 0,
+    "data-closed": !expanded() ? "" : void 0
+  }));
+  const context = {
+    dataset,
+    value,
+    setValue,
+    lastValue,
+    setLastValue,
+    menus: () => /* @__PURE__ */ new Set([...menuRefs().keys()]),
+    menuRefs: () => [...menuRefs().values()].flat(),
+    menuRefMap: () => menuRefs(),
+    registerMenu: (value2, refs) => {
+      setMenuRefs((prev) => {
+        const map = /* @__PURE__ */ new Map();
+        prev.forEach((value3, key) => map.set(key, value3));
+        map.set(value2, refs);
+        return map;
+      });
+    },
+    unregisterMenu: (value2) => {
+      setMenuRefs((prev) => {
+        prev.delete(value2);
+        const map = /* @__PURE__ */ new Map();
+        prev.forEach((value3, key) => map.set(key, value3));
+        return map;
+      });
+    },
+    nextMenu: () => {
+      const menusArray = [...menuRefs().keys()];
+      if (value() == null) {
+        setValue(menusArray[0]);
+        return;
+      }
+      const currentIndex = menusArray.indexOf(value());
+      if (currentIndex === menusArray.length - 1) {
+        if (local.loop)
+          setValue(menusArray[0]);
+        return;
+      }
+      setValue(menusArray[currentIndex + 1]);
+    },
+    previousMenu: () => {
+      const menusArray = [...menuRefs().keys()];
+      if (value() == null) {
+        setValue(menusArray[0]);
+        return;
+      }
+      const currentIndex = menusArray.indexOf(value());
+      if (currentIndex === 0) {
+        if (local.loop)
+          setValue(menusArray[menusArray.length - 1]);
+        return;
+      }
+      setValue(menusArray[currentIndex - 1]);
+    },
+    closeMenu: () => {
+      setAutoFocusMenu(false);
+      setValue(void 0);
+    },
+    autoFocusMenu: () => autoFocusMenu(),
+    setAutoFocusMenu,
+    generateId: createGenerateId(() => others.id),
+    orientation: () => local.orientation
+  };
+  createEffect5(() => {
+    if (value() == null)
+      setAutoFocusMenu(false);
+  });
+  createInteractOutside({
+    onInteractOutside: () => {
+      context.closeMenu();
+      setTimeout(() => context.closeMenu());
+    },
+    shouldExcludeElement: (element) => {
+      return [ref, ...menuRefs().values()].flat().some((ref2) => contains(ref2, element));
+    }
+  }, () => ref);
+  const keydownHandler = (e) => {
+    if (e.key === "Alt") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (context.value() === void 0)
+        context.nextMenu();
+      else
+        context.closeMenu();
+    }
+  };
+  createEffect5(() => {
+    if (isServer2)
+      return;
+    if (local.focusOnAlt)
+      window.addEventListener("keydown", keydownHandler);
+    else
+      window.removeEventListener("keydown", keydownHandler);
+    onCleanup5(() => {
+      window.removeEventListener("keydown", keydownHandler);
+    });
+  });
+  createEffect5(() => {
+    if (value() != null)
+      setLastValue(value());
+  });
+  return createComponent3(MenubarContext.Provider, {
+    value: context,
+    get children() {
+      return createComponent3(Polymorphic, mergeProps3({
+        as: "div",
+        ref(r$) {
+          const _ref$ = mergeRefs((el) => ref = el, local.ref);
+          typeof _ref$ === "function" && _ref$(r$);
+        },
+        role: "menubar",
+        get ["data-orientation"]() {
+          return local.orientation;
+        },
+        get ["aria-orientation"]() {
+          return local.orientation;
+        }
+      }, others));
+    }
+  });
+}
+function MenubarTrigger(props) {
+  const menubarContext = useMenubarContext();
+  const menuContext = useOptionalMenuContext();
+  if (menuContext === void 0 && Object.hasOwn(props, "href")) {
+    const id = menubarContext.generateId("link-trigger-") + createUniqueId3();
+    return createComponent3(MenubarMenu, {
+      value: id,
+      get children() {
+        return createComponent3(MenuTrigger, props);
+      }
+    });
+  }
+  return MenuTrigger(props);
+}
+
+// node_modules/@kobalte/core/dist/chunk/HGQEWLD2.js
+var menubar_exports = {};
+__export(menubar_exports, {
+  Arrow: () => PopperArrow,
+  CheckboxItem: () => MenuCheckboxItem,
+  Content: () => MenuContent,
+  Group: () => MenuGroup,
+  GroupLabel: () => MenuGroupLabel,
+  Icon: () => MenuIcon,
+  Item: () => MenuItem,
+  ItemDescription: () => MenuItemDescription,
+  ItemIndicator: () => MenuItemIndicator,
+  ItemLabel: () => MenuItemLabel,
+  Menu: () => MenubarMenu,
+  Menubar: () => Menubar,
+  Portal: () => MenuPortal,
+  RadioGroup: () => MenuRadioGroup,
+  RadioItem: () => MenuRadioItem,
+  Root: () => MenubarRoot,
+  Separator: () => SeparatorRoot,
+  Sub: () => MenuSub,
+  SubContent: () => MenuSubContent,
+  SubTrigger: () => MenuSubTrigger,
+  Trigger: () => MenubarTrigger,
+  useMenubarContext: () => useMenubarContext
+});
+var Menubar = Object.assign(MenubarRoot, {
+  Arrow: PopperArrow,
+  CheckboxItem: MenuCheckboxItem,
+  Content: MenuContent,
+  Group: MenuGroup,
+  GroupLabel: MenuGroupLabel,
+  Icon: MenuIcon,
+  Item: MenuItem,
+  ItemDescription: MenuItemDescription,
+  ItemIndicator: MenuItemIndicator,
+  ItemLabel: MenuItemLabel,
+  Portal: MenuPortal,
+  RadioGroup: MenuRadioGroup,
+  RadioItem: MenuRadioItem,
+  Menu: MenubarMenu,
+  Separator: SeparatorRoot,
+  Sub: MenuSub,
+  SubContent: MenuSubContent,
+  SubTrigger: MenuSubTrigger,
+  Trigger: MenubarTrigger
+});
+
+// src/components/navigation/NavigationMenu.tsx
 function injectMenuBarStyles() {
   const id = "torchui-menu-bar-styles";
   if (typeof document === "undefined") return;
@@ -1074,12 +1907,12 @@ function injectMenuBarStyles() {
 `;
 }
 function MenuBarTrigger(props) {
-  const [local, others] = splitProps7(props, ["class", "children", "noChevron", "variant", "icon", "iconPosition"]);
+  const [local, others] = splitProps10(props, ["class", "children", "noChevron", "variant", "icon", "iconPosition"]);
   const icons = useIcons();
   const v = () => local.variant ?? "default";
   const ip = () => local.iconPosition ?? "start";
   const isStacked = () => ip() === "top" || ip() === "bottom";
-  return <KobalteMenuBar.Trigger
+  return <Menubar.Trigger
     class={cn(
       "group relative inline-flex text-sm font-medium text-ink-700 transition-colors",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50",
@@ -1104,31 +1937,31 @@ function MenuBarTrigger(props) {
     )}
     {...others}
   >
-			<Show5 when={local.icon && (ip() === "start" || ip() === "top")}>
+			<Show6 when={local.icon && (ip() === "start" || ip() === "top")}>
 				<span class="flex h-4 w-4 shrink-0 items-center justify-center">{local.icon}</span>
-			</Show5>
+			</Show6>
 			<span class={cn(isStacked() && "text-xs leading-none")}>{local.children}</span>
-			<Show5 when={local.icon && (ip() === "end" || ip() === "bottom")}>
+			<Show6 when={local.icon && (ip() === "end" || ip() === "bottom")}>
 				<span class="flex h-4 w-4 shrink-0 items-center justify-center">{local.icon}</span>
-			</Show5>
-			<Show5 when={!local.noChevron && !isStacked()}>
+			</Show6>
+			<Show6 when={!local.noChevron && !isStacked()}>
 				{icons.chevronDown({
     class: "relative h-3.5 w-3.5 shrink-0 text-ink-400 transition-transform duration-200 group-data-[expanded]:rotate-180",
     "aria-hidden": "true"
   })}
-			</Show5>
-			<Show5 when={v() === "underline"}>
+			</Show6>
+			<Show6 when={v() === "underline"}>
 				<span
     aria-hidden="true"
     class="absolute inset-x-0 bottom-0 h-[2px] origin-center scale-x-0 bg-primary-500 transition-transform duration-200 group-hover:scale-x-100 group-data-[expanded]:scale-x-100"
   />
-			</Show5>
-		</KobalteMenuBar.Trigger>;
+			</Show6>
+		</Menubar.Trigger>;
 }
 function MenuBarContent(props) {
-  const [local, others] = splitProps7(props, ["class", "children"]);
-  return <KobalteMenuBar.Portal>
-			<KobalteMenuBar.Content
+  const [local, others] = splitProps10(props, ["class", "children"]);
+  return <Menubar.Portal>
+			<Menubar.Content
     class={cn(
       "torchui-menubar-content",
       "z-[9999] mt-2 rounded-xl border border-surface-border bg-surface-raised shadow-lg p-2 outline-none",
@@ -1137,13 +1970,13 @@ function MenuBarContent(props) {
     {...others}
   >
 				{local.children}
-			</KobalteMenuBar.Content>
-		</KobalteMenuBar.Portal>;
+			</Menubar.Content>
+		</Menubar.Portal>;
 }
 function MenuBarItem(props) {
-  const [local, others] = splitProps7(props, ["class", "children", "icon", "description", "iconPosition"]);
+  const [local, others] = splitProps10(props, ["class", "children", "icon", "description", "iconPosition"]);
   const ip = () => local.iconPosition ?? "start";
-  return <KobalteMenuBar.Item
+  return <Menubar.Item
     class={cn(
       "relative flex cursor-default select-none rounded-lg px-3 py-2 text-sm outline-none transition-colors",
       "text-ink-700 hover:bg-surface-overlay hover:text-ink-900",
@@ -1156,21 +1989,21 @@ function MenuBarItem(props) {
     )}
     {...others}
   >
-			<Show5 when={local.icon}>
+			<Show6 when={local.icon}>
 				<span class={cn(
     "flex shrink-0 items-center justify-center text-ink-500",
     ip() === "start" || ip() === "end" ? "mt-0.5 h-5 w-5" : "h-5 w-5"
   )}>
 					{local.icon}
 				</span>
-			</Show5>
+			</Show6>
 			<div class={cn("min-w-0", (ip() === "start" || ip() === "end") && "flex-1")}>
 				<div class="font-medium text-ink-900">{local.children}</div>
-				<Show5 when={local.description}>
+				<Show6 when={local.description}>
 					<div class="mt-0.5 text-xs text-ink-500 leading-relaxed">{local.description}</div>
-				</Show5>
+				</Show6>
 			</div>
-		</KobalteMenuBar.Item>;
+		</Menubar.Item>;
 }
 function MenuBarLabel(props) {
   return <div class={cn("px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-ink-400", props.class)}>
@@ -1208,7 +2041,7 @@ function MenuBarLink(props) {
       props.class
     )}
   >
-			<Show5 when={props.icon}>
+			<Show6 when={props.icon}>
 				<span class={cn(
     "flex shrink-0 items-center justify-center",
     ip() === "start" || ip() === "end" ? "mt-0.5 h-5 w-5" : "h-5 w-5",
@@ -1216,21 +2049,21 @@ function MenuBarLink(props) {
   )}>
 					{props.icon}
 				</span>
-			</Show5>
+			</Show6>
 			<div class={cn("min-w-0", (ip() === "start" || ip() === "end") && "flex-1")}>
 				<div class={cn("font-medium", props.active ? "text-primary-700" : "text-ink-900")}>
 					{props.children}
 				</div>
-				<Show5 when={props.description}>
+				<Show6 when={props.description}>
 					<div class="mt-0.5 text-xs text-ink-500 leading-relaxed">{props.description}</div>
-				</Show5>
+				</Show6>
 			</div>
 		</a>;
 }
 function MenuBarRoot(props) {
-  const [local, others] = splitProps7(props, ["class", "children", "justify"]);
+  const [local, others] = splitProps10(props, ["class", "children", "justify"]);
   onMount3(injectMenuBarStyles);
-  return <KobalteMenuBar
+  return <Menubar
     class={cn(
       "flex h-full items-center gap-1",
       local.justify === "center" && "justify-center",
@@ -1240,10 +2073,10 @@ function MenuBarRoot(props) {
     {...others}
   >
 			{local.children}
-		</KobalteMenuBar>;
+		</Menubar>;
 }
 function MenuBarMenu(props) {
-  return <KobalteMenuBar.Menu {...props} />;
+  return <Menubar.Menu {...props} />;
 }
 function MenuBarNavLink(props) {
   const v = () => props.variant ?? "default";
@@ -1262,12 +2095,12 @@ function MenuBarNavLink(props) {
     )}
   >
 			{props.children}
-			<Show5 when={v() === "underline"}>
+			<Show6 when={v() === "underline"}>
 				<span
     aria-hidden="true"
     class="absolute inset-x-0 bottom-0 h-[2px] origin-center scale-x-0 bg-primary-500 transition-transform duration-200 group-hover:scale-x-100"
   />
-			</Show5>
+			</Show6>
 		</a>;
 }
 var MenuBar = Object.assign(MenuBarRoot, {
@@ -1282,11 +2115,461 @@ var MenuBar = Object.assign(MenuBarRoot, {
 });
 
 // src/components/navigation/MegaMenu.tsx
-import { Show as Show6, splitProps as splitProps8, onMount as onMount4, createContext, useContext } from "solid-js";
+import { Show as Show8, splitProps as splitProps12, onMount as onMount4, createContext as createContext3, useContext as useContext3 } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { NavigationMenu as KobalteNavigationMenu } from "@kobalte/core/navigation-menu";
-var VariantContext = createContext("default");
-var InvertedContext = createContext(false);
+
+// node_modules/@kobalte/core/dist/chunk/B2CSS4CB.js
+import { createSignal as createSignal5, createEffect as createEffect6, onCleanup as onCleanup6 } from "solid-js";
+function createSize(ref) {
+  const [height, setHeight] = createSignal5(0);
+  const [width, setWidth] = createSignal5(0);
+  createEffect6(() => {
+    const element = ref();
+    if (!element)
+      return;
+    syncSize(element);
+    const observer = new ResizeObserver(resizeObserverCallback);
+    observer.observe(element);
+    onCleanup6(() => {
+      observer.disconnect();
+    });
+  });
+  const resizeObserverCallback = (entries) => {
+    for (const entry of entries) {
+      if (entry.target !== ref())
+        continue;
+      syncSize(entry.target);
+    }
+  };
+  const syncSize = (element) => {
+    setWidth(element.offsetWidth);
+    setHeight(element.offsetHeight);
+  };
+  return {
+    width,
+    height
+  };
+}
+
+// node_modules/@kobalte/core/dist/navigation-menu/index.js
+import { createComponent as createComponent4, mergeProps as mergeProps4, insert, memo as memo2, template } from "solid-js/web";
+import { splitProps as splitProps11, createSignal as createSignal6, createEffect as createEffect7, on as on3, batch, createUniqueId as createUniqueId4, Show as Show7, createMemo as createMemo4 } from "solid-js";
+function NavigationMenuArrow(props) {
+  let ref;
+  const menubarContext = useMenubarContext();
+  const mergedProps = mergeDefaultProps({
+    size: 15
+  }, props);
+  const [local, others] = splitProps11(mergedProps, ["ref"]);
+  const [offset, setOffset] = createSignal6(0);
+  const horizontal = () => menubarContext.orientation() === "horizontal";
+  createEffect7(on3(menubarContext.value, (value) => {
+    setTimeout(() => {
+      if (!value || value.includes("link-trigger-"))
+        return;
+      const triggerRef = document.querySelector(`[data-kb-menu-value-trigger="${value}"]`);
+      if (!triggerRef || !ref)
+        return;
+      const middle = triggerRef.getBoundingClientRect()[horizontal() ? "x" : "y"] + triggerRef.getBoundingClientRect()[horizontal() ? "width" : "height"] / 2;
+      const computed = window.getComputedStyle(ref);
+      const initalArrowPos = ref.getBoundingClientRect()[horizontal() ? "x" : "y"] + ref.getBoundingClientRect()[horizontal() ? "width" : "height"] / 2 - Number.parseFloat(computed.transform.split(",")[horizontal() ? 4 : 5]);
+      setOffset(middle - initalArrowPos);
+    });
+  }));
+  return createComponent4(PopperArrow, mergeProps4({
+    ref(r$) {
+      const _ref$ = mergeRefs((el) => ref = el, local.ref);
+      typeof _ref$ === "function" && _ref$(r$);
+    },
+    get style() {
+      return {
+        transform: `translate${horizontal() ? "X" : "Y"}(${offset()}px)`,
+        color: "red"
+      };
+    }
+  }, others));
+}
+function NavigationMenuContent(props) {
+  const context = useNavigationMenuContext();
+  const menubarContext = useMenubarContext();
+  const menuRootContext = useMenuRootContext();
+  const [motion, setMotion] = createSignal6();
+  const [local, others] = splitProps11(props, ["onPointerEnter", "onPointerLeave"]);
+  const onPointerEnter = (e) => {
+    callHandler(e, local.onPointerEnter);
+    context.cancelLeaveTimer();
+  };
+  const onPointerLeave = (e) => {
+    callHandler(e, local.onPointerLeave);
+    context.startLeaveTimer();
+  };
+  createEffect7(on3(menubarContext.value, (contextValue) => {
+    batch(() => {
+      if (!contextValue || contextValue.includes("link-trigger-")) {
+        context.setPreviousMenu(void 0);
+        return;
+      }
+      if (contextValue === menuRootContext.value()) {
+        if (context.previousMenu() != null) {
+          const menus2 = [...menubarContext.menus()];
+          const prevIndex2 = menus2.indexOf(context.previousMenu());
+          const nextIndex2 = menus2.indexOf(contextValue);
+          if (prevIndex2 < nextIndex2)
+            setMotion("from-end");
+          else
+            setMotion("from-start");
+        } else {
+          setMotion(void 0);
+        }
+        context.setPreviousMenu(contextValue);
+        return;
+      }
+      const menus = [...menubarContext.menus()];
+      const prevIndex = menus.indexOf(context.previousMenu());
+      const nextIndex = menus.indexOf(contextValue);
+      if (prevIndex > nextIndex)
+        setMotion("to-end");
+      else
+        setMotion("to-start");
+    });
+  }));
+  return createComponent4(MenuContent, mergeProps4({
+    as: "ul",
+    onPointerEnter,
+    onPointerLeave,
+    onInteractOutside: () => {
+      context.setAutoFocusMenu(false);
+    },
+    get ["data-motion"]() {
+      return motion();
+    }
+  }, others));
+}
+var _tmpl$ = /* @__PURE__ */ template(`<li role="presentation">`);
+function NavigationMenuItem(props) {
+  return (() => {
+    const _el$ = _tmpl$();
+    insert(_el$, createComponent4(MenuItem, mergeProps4({
+      as: "a"
+    }, props)));
+    return _el$;
+  })();
+}
+function NavigationMenuMenu(props) {
+  const menubarContext = useMenubarContext();
+  const context = useNavigationMenuContext();
+  const [local, others] = splitProps11(props, ["value"]);
+  const uniqueid = createUniqueId4();
+  const defaultId = menubarContext.generateId(`navigation-menu-menu-${uniqueid}`);
+  const mergedPropsWithId = mergeDefaultProps({
+    id: defaultId
+  }, others);
+  const value = () => local.value ?? uniqueid;
+  const [forceMount, setForceMount] = createSignal6(false);
+  const animationEnd = () => {
+    if (menubarContext.value() !== value()) {
+      setForceMount(false);
+    }
+    context.viewportRef()?.removeEventListener("animationend", animationEnd);
+    context.viewportRef()?.removeEventListener("animationcancel", animationEnd);
+  };
+  createEffect7(on3(menubarContext.value, (contextValue) => {
+    if (contextValue === value()) {
+      setForceMount(true);
+    } else {
+      const viewportRef = context.viewportRef();
+      if (!viewportRef || ["", "none"].includes(window.getComputedStyle(viewportRef).animationName)) {
+        setForceMount(false);
+        return;
+      }
+      viewportRef.addEventListener("animationend", animationEnd);
+    }
+  }));
+  return createComponent4(MenubarMenu, mergeProps4({
+    get forceMount() {
+      return forceMount();
+    },
+    get value() {
+      return value();
+    }
+  }, mergedPropsWithId));
+}
+function NavigationMenuPortal(props) {
+  const context = useNavigationMenuContext();
+  const menuContext = useMenuContext();
+  const [local, others] = splitProps11(props, ["ref"]);
+  return createComponent4(Show7, {
+    get when() {
+      return context.viewportPresent();
+    },
+    get children() {
+      return createComponent4(MenuPortal, mergeProps4({
+        ref(r$) {
+          const _ref$ = mergeRefs((ref) => {
+            if (ref)
+              ref.setAttribute("role", "presentation");
+          }, local.ref);
+          typeof _ref$ === "function" && _ref$(r$);
+        },
+        get mount() {
+          return memo2(() => menuContext.parentMenuContext() == null)() ? context.viewportRef() : void 0;
+        }
+      }, others));
+    }
+  });
+}
+var _tmpl$2 = /* @__PURE__ */ template(`<nav>`);
+function NavigationMenuRoot(props) {
+  const mergedProps = mergeDefaultProps({
+    delayDuration: 200,
+    skipDelayDuration: 300
+  }, props);
+  const [local, popperProps, others] = splitProps11(mergedProps, ["ref", "delayDuration", "skipDelayDuration", "autoFocusMenu", "onAutoFocusMenuChange", "defaultValue", "value", "onValueChange", "forceMount"], ["getAnchorRect", "placement", "gutter", "shift", "flip", "slide", "overlap", "sameWidth", "fitViewport", "hideWhenDetached", "detachedPadding", "arrowPadding", "overflowPadding"]);
+  const [value, setValue] = createControllableSignal({
+    value: () => local.value,
+    defaultValue: () => local.defaultValue,
+    onChange: (value2) => local.onValueChange?.(value2)
+  });
+  const [autoFocusMenu, setAutoFocusMenu] = createControllableSignal({
+    value: () => local.autoFocusMenu,
+    defaultValue: () => false,
+    onChange: local.onAutoFocusMenuChange
+  });
+  const [viewportRef, setViewportRef] = createSignal6();
+  const [rootRef, setRootRef] = createSignal6();
+  const [currentPlacement, setCurrentPlacement] = createSignal6(popperProps.placement ?? others.orientation === "vertical" ? "right" : "bottom");
+  createEffect7(() => {
+    setCurrentPlacement(others.orientation === "vertical" ? "right" : "bottom");
+  });
+  let timeoutId;
+  const [previousMenu, setPreviousMenu] = createSignal6();
+  const [show, setShow] = createSignal6(false);
+  const [expanded, setExpanded] = createSignal6(false);
+  createEffect7(() => {
+    if (value() && !value().includes("link-trigger-") && autoFocusMenu()) {
+      batch(() => {
+        setExpanded(true);
+        setShow(true);
+      });
+    } else {
+      setExpanded(false);
+      setShow(false);
+    }
+  });
+  const dataset = createMemo4(() => ({
+    "data-expanded": expanded() ? "" : void 0,
+    "data-closed": !expanded() ? "" : void 0
+  }));
+  const {
+    present: viewportPresent
+  } = index_default({
+    show: () => local.forceMount || show() || expanded(),
+    element: () => viewportRef() ?? null
+  });
+  createEffect7(() => {
+    if (!viewportPresent()) {
+      context.setPreviousMenu(void 0);
+    }
+  });
+  const context = {
+    dataset,
+    delayDuration: () => local.delayDuration,
+    skipDelayDuration: () => local.skipDelayDuration,
+    autoFocusMenu,
+    setAutoFocusMenu,
+    startLeaveTimer: () => {
+      timeoutId = window.setTimeout(() => {
+        context.setAutoFocusMenu(false);
+        setValue(void 0);
+      }, context.skipDelayDuration());
+    },
+    cancelLeaveTimer: () => {
+      if (timeoutId)
+        clearTimeout(timeoutId);
+    },
+    rootRef,
+    setRootRef,
+    viewportRef,
+    setViewportRef,
+    viewportPresent,
+    currentPlacement,
+    previousMenu,
+    setPreviousMenu
+  };
+  return createComponent4(NavigationMenuContext.Provider, {
+    value: context,
+    get children() {
+      return createComponent4(Popper, mergeProps4({
+        anchorRef: rootRef,
+        contentRef: viewportRef,
+        get placement() {
+          return currentPlacement();
+        },
+        onCurrentPlacementChange: setCurrentPlacement
+      }, popperProps, {
+        get children() {
+          const _el$ = _tmpl$2();
+          insert(_el$, createComponent4(MenubarRoot, mergeProps4({
+            as: "ul",
+            ref(r$) {
+              const _ref$ = mergeRefs(context.setRootRef, local.ref);
+              typeof _ref$ === "function" && _ref$(r$);
+            },
+            get value() {
+              return value() ?? null;
+            },
+            onValueChange: setValue,
+            get autoFocusMenu() {
+              return autoFocusMenu();
+            },
+            onAutoFocusMenuChange: setAutoFocusMenu
+          }, others)));
+          return _el$;
+        }
+      }));
+    }
+  });
+}
+var _tmpl$3 = /* @__PURE__ */ template(`<li role="presentation">`);
+function NavigationMenuTrigger(props) {
+  const context = useNavigationMenuContext();
+  const menuContext = useOptionalMenuContext();
+  const [local, others] = splitProps11(props, ["onPointerEnter", "onPointerLeave", "onClick"]);
+  let timeoutId;
+  const onClick = (e) => {
+    callHandler(e, local.onClick);
+    if (timeoutId)
+      clearTimeout(timeoutId);
+  };
+  const onPointerEnter = (e) => {
+    callHandler(e, local.onPointerEnter);
+    if (e.pointerType === "touch")
+      return;
+    context.cancelLeaveTimer();
+    if (context.dataset()["data-expanded"] === "")
+      return;
+    timeoutId = window.setTimeout(() => {
+      menuContext?.triggerRef()?.focus();
+      setTimeout(() => {
+        context.setAutoFocusMenu(true);
+      });
+    }, context.delayDuration());
+  };
+  const onPointerLeave = (e) => {
+    callHandler(e, local.onPointerLeave);
+    if (e.pointerType === "touch")
+      return;
+    context.startLeaveTimer();
+    if (timeoutId)
+      clearTimeout(timeoutId);
+  };
+  return (() => {
+    const _el$ = _tmpl$3();
+    insert(_el$, createComponent4(MenubarTrigger, mergeProps4({
+      onClick,
+      onPointerEnter,
+      onPointerLeave
+    }, others)));
+    return _el$;
+  })();
+}
+function NavigationMenuViewport(props) {
+  const context = useNavigationMenuContext();
+  const menubarContext = useMenubarContext();
+  const [ref, setRef] = createSignal6();
+  const [local, others] = splitProps11(props, ["ref", "style", "onEscapeKeyDown"]);
+  const close = () => {
+    menubarContext.setAutoFocusMenu(false);
+    menubarContext.closeMenu();
+  };
+  const onEscapeKeyDown = (e) => {
+    close();
+  };
+  const size = createSize(ref);
+  createEffect7(on3(() => menubarContext.value() ? menubarContext.menuRefMap().get(menubarContext.value()) : void 0, (menu) => {
+    if (menu === void 0 || menu[0] === void 0)
+      return;
+    setRef(menu[0]);
+  }));
+  const height = createMemo4((prev) => {
+    if (ref() === void 0 || !context.viewportPresent())
+      return void 0;
+    if (size.height() === 0)
+      return prev;
+    return size.height();
+  });
+  const width = createMemo4((prev) => {
+    if (ref() === void 0 || !context.viewportPresent())
+      return void 0;
+    if (size.width() === 0)
+      return prev;
+    return size.width();
+  });
+  return createComponent4(Show7, {
+    get when() {
+      return context.viewportPresent();
+    },
+    get children() {
+      return createComponent4(Popper.Positioner, {
+        role: "presentation",
+        get children() {
+          return createComponent4(DismissableLayer, mergeProps4({
+            as: "li",
+            ref(r$) {
+              const _ref$ = mergeRefs(context.setViewportRef, local.ref);
+              typeof _ref$ === "function" && _ref$(r$);
+            },
+            get excludedElements() {
+              return [context.rootRef];
+            },
+            bypassTopMostLayerCheck: true,
+            get style() {
+              return combineStyle({
+                "--kb-menu-content-transform-origin": "var(--kb-popper-content-transform-origin)",
+                "--kb-navigation-menu-viewport-height": height() ? `${height()}px` : void 0,
+                "--kb-navigation-menu-viewport-width": width() ? `${width()}px` : void 0,
+                position: "relative"
+              }, local.style);
+            },
+            get onEscapeKeyDown() {
+              return composeEventHandlers([local.onEscapeKeyDown, onEscapeKeyDown]);
+            },
+            onDismiss: close,
+            get ["data-orientation"]() {
+              return menubarContext.orientation();
+            }
+          }, () => context.dataset(), others));
+        }
+      });
+    }
+  });
+}
+var NavigationMenu = Object.assign(NavigationMenuRoot, {
+  Arrow: NavigationMenuArrow,
+  CheckboxItem: MenuCheckboxItem,
+  Content: NavigationMenuContent,
+  Group: MenuGroup,
+  GroupLabel: MenuGroupLabel,
+  Icon: MenuIcon,
+  Item: NavigationMenuItem,
+  ItemDescription: MenuItemDescription,
+  ItemIndicator: MenuItemIndicator,
+  ItemLabel: MenuItemLabel,
+  Portal: NavigationMenuPortal,
+  RadioGroup: MenuRadioGroup,
+  RadioItem: MenuRadioItem,
+  Menu: NavigationMenuMenu,
+  Separator: SeparatorRoot,
+  Sub: MenuSub,
+  SubContent: MenuSubContent,
+  SubTrigger: MenuSubTrigger,
+  Trigger: NavigationMenuTrigger,
+  Viewport: NavigationMenuViewport
+});
+
+// src/components/navigation/MegaMenu.tsx
+var VariantContext = createContext3("default");
+var InvertedContext = createContext3(false);
 function injectMegaMenuStyles() {
   document.getElementById("torchui-mega-menu-styles")?.remove();
   document.getElementById("torchui-mega-menu-styles-v2")?.remove();
@@ -1353,7 +2636,7 @@ function injectMegaMenuStyles() {
 	`;
 }
 function MegaMenuBar(props) {
-  const [local, others] = splitProps8(props, ["class", "children", "variant", "fullWidth", "containerRef", "justify", "inverted"]);
+  const [local, others] = splitProps12(props, ["class", "children", "variant", "fullWidth", "containerRef", "justify", "inverted"]);
   const variant = () => local.variant ?? "default";
   const isUnderline = () => variant() === "underline";
   let wrapperRef;
@@ -1368,7 +2651,7 @@ function MegaMenuBar(props) {
     local.justify && "w-full",
     local.class
   )}>
-			<KobalteNavigationMenu
+			<NavigationMenu
     data-variant={variant()}
     class="torchui-mm-root"
     getAnchorRect={local.fullWidth ? (() => {
@@ -1389,7 +2672,7 @@ function MegaMenuBar(props) {
     /* Viewport anchor */
   }
 				<div class="z-[9999] pointer-events-none absolute top-full left-0 flex w-full justify-center">
-					<KobalteNavigationMenu.Viewport
+					<NavigationMenu.Viewport
     data-fullwidth={local.fullWidth ? "" : void 0}
     class={cn(
       "torchui-mm-viewport",
@@ -1398,32 +2681,32 @@ function MegaMenuBar(props) {
       local.fullWidth ? "w-full rounded-b-xl rounded-t-none h-[var(--kb-navigation-menu-viewport-height)]" : "rounded-xl h-[var(--kb-navigation-menu-viewport-height)] w-[var(--kb-navigation-menu-viewport-width)]"
     )}
   >
-						<KobalteNavigationMenu.Arrow class="torchui-mm-arrow" />
-					</KobalteNavigationMenu.Viewport>
+						<NavigationMenu.Arrow class="torchui-mm-arrow" />
+					</NavigationMenu.Viewport>
 				</div>
-			</KobalteNavigationMenu>
+			</NavigationMenu>
 		</div>;
 }
 function MegaMenuMenu(props) {
-  const [local, others] = splitProps8(props, ["class"]);
-  const variant = useContext(VariantContext);
+  const [local, others] = splitProps12(props, ["class"]);
+  const variant = useContext3(VariantContext);
   return <div class={cn(
     "flex items-stretch",
     variant === "underline" && "self-stretch",
     local.class
   )}>
-			<KobalteNavigationMenu.Menu {...others} />
+			<NavigationMenu.Menu {...others} />
 		</div>;
 }
 function MegaMenuTrigger(props) {
-  const [local, others] = splitProps8(props, ["class", "children", "noChevron", "variant", "icon", "iconPosition"]);
+  const [local, others] = splitProps12(props, ["class", "children", "noChevron", "variant", "icon", "iconPosition"]);
   const icons = useIcons();
-  const contextVariant = useContext(VariantContext);
-  const inv = useContext(InvertedContext);
+  const contextVariant = useContext3(VariantContext);
+  const inv = useContext3(InvertedContext);
   const v = () => local.variant ?? contextVariant;
   const ip = () => local.iconPosition ?? "start";
   const isStacked = () => ip() === "top" || ip() === "bottom";
-  return <KobalteNavigationMenu.Trigger
+  return <NavigationMenu.Trigger
     class={cn(
       "group relative flex items-center gap-1.5 text-sm font-medium transition-colors",
       inv ? "text-white/65" : "text-ink-700",
@@ -1452,30 +2735,30 @@ function MegaMenuTrigger(props) {
 			{
     /* top/bottom: icon+label stacked in a flex-col block, chevron to the right */
   }
-			<Show6 when={isStacked()}>
+			<Show8 when={isStacked()}>
 				<span class="flex flex-col items-center gap-1 translate-y-1">
-					<Show6 when={local.icon && ip() === "top"}>
+					<Show8 when={local.icon && ip() === "top"}>
 						<span class="flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">{local.icon}</span>
-					</Show6>
+					</Show8>
 					<span class="text-xs leading-none">{local.children}</span>
-					<Show6 when={local.icon && ip() === "bottom"}>
+					<Show8 when={local.icon && ip() === "bottom"}>
 						<span class="flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">{local.icon}</span>
-					</Show6>
+					</Show8>
 				</span>
-			</Show6>
+			</Show8>
 			{
     /* start/end: normal inline layout */
   }
-			<Show6 when={!isStacked()}>
-				<Show6 when={local.icon && ip() === "start"}>
+			<Show8 when={!isStacked()}>
+				<Show8 when={local.icon && ip() === "start"}>
 					<span class="flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">{local.icon}</span>
-				</Show6>
+				</Show8>
 				<span>{local.children}</span>
-				<Show6 when={local.icon && ip() === "end"}>
+				<Show8 when={local.icon && ip() === "end"}>
 					<span class="flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">{local.icon}</span>
-				</Show6>
-			</Show6>
-			<Show6 when={!local.noChevron && !isStacked()}>
+				</Show8>
+			</Show8>
+			<Show8 when={!local.noChevron && !isStacked()}>
 				{icons.chevronDown({
     class: cn(
       "relative h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-data-[expanded]:rotate-180",
@@ -1483,24 +2766,24 @@ function MegaMenuTrigger(props) {
     ),
     "aria-hidden": "true"
   })}
-			</Show6>
-		</KobalteNavigationMenu.Trigger>;
+			</Show8>
+		</NavigationMenu.Trigger>;
 }
 function MegaMenuContent(props) {
-  const [local, others] = splitProps8(props, ["class", "children"]);
-  return <KobalteNavigationMenu.Portal>
+  const [local, others] = splitProps12(props, ["class", "children"]);
+  return <NavigationMenu.Portal>
 			{
     /* `as="div"`: default Kobalte NavigationMenu.Content is `ul`; our panel is divs + buttons. Invalid
        `ul > div` makes browsers insert implied list boxes, so each extra row looks progressively indented. */
   }
-			<KobalteNavigationMenu.Content
+			<NavigationMenu.Content
     as="div"
     class={cn("torchui-mm-content", local.class)}
     {...others}
   >
 				{local.children}
-			</KobalteNavigationMenu.Content>
-		</KobalteNavigationMenu.Portal>;
+			</NavigationMenu.Content>
+		</NavigationMenu.Portal>;
 }
 function MegaMenuPanel(props) {
   const cols = () => props.columns ?? 3;
@@ -1549,28 +2832,28 @@ function MegaMenuItem(props) {
       props.class
     )}
   >
-			<Show6 when={props.icon}>
+			<Show8 when={props.icon}>
 				<span class={cn(
     "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors [&>svg]:h-4 [&>svg]:w-4",
     props.active ? "bg-primary-100 text-primary-600" : "bg-surface-overlay text-ink-500 group-hover:bg-surface-dim group-hover:text-ink-700"
   )}>
 					{props.icon}
 				</span>
-			</Show6>
+			</Show8>
 			<div class="min-w-0 flex-1">
 				<div class="flex items-center gap-2">
 					<span class={cn("font-medium leading-none", props.active ? "text-primary-700" : "text-ink-900")}>
 						{props.label}
 					</span>
-					<Show6 when={props.badge}>
+					<Show8 when={props.badge}>
 						<span class="rounded-full bg-primary-100 px-1.5 py-0.5 text-[10px] font-semibold text-primary-700">
 							{props.badge}
 						</span>
-					</Show6>
+					</Show8>
 				</div>
-				<Show6 when={props.description}>
+				<Show8 when={props.description}>
 					<div class="mt-0.5 text-xs leading-relaxed text-ink-500">{props.description}</div>
-				</Show6>
+				</Show8>
 			</div>
 		</Dynamic>;
 }
@@ -1586,14 +2869,14 @@ function MegaMenuFeatured(props) {
       props.class
     )}
   >
-			<Show6 when={props.image}>
+			<Show8 when={props.image}>
 				<div class="pointer-events-none absolute inset-0 opacity-20">{props.image}</div>
-			</Show6>
+			</Show8>
 			<div class="relative">
 				<p class="text-sm font-semibold text-white">{props.title}</p>
-				<Show6 when={props.description}>
+				<Show8 when={props.description}>
 					<p class="mt-1 text-xs text-white/70 leading-relaxed" style={{ "max-width": "160px" }}>{props.description}</p>
-				</Show6>
+				</Show8>
 			</div>
 			<div class="relative mt-4 flex items-center gap-1 text-xs font-semibold text-white">
 				{props.cta ?? "Learn more"}
@@ -1630,7 +2913,7 @@ function MegaMenuFooterLink(props) {
 		</Dynamic>;
 }
 function MegaMenuBarLink(props) {
-  const contextVariant = useContext(VariantContext);
+  const contextVariant = useContext3(VariantContext);
   const v = () => props.variant ?? contextVariant;
   return <div class={cn("flex items-stretch", v() === "underline" && "h-full")}>
 			<a
@@ -1667,18 +2950,18 @@ var MegaMenu = Object.assign(MegaMenuBar, {
 });
 
 export {
-  Breadcrumbs,
+  Breadcrumbs2 as Breadcrumbs,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenu,
+  DropdownMenu2 as DropdownMenu,
   Pagination,
-  KobalteTabs,
   Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
+  Tabs2,
+  TabsList2 as TabsList,
+  TabsTrigger2 as TabsTrigger,
+  TabsContent2 as TabsContent,
   ViewSwitcher,
   Sidebar,
   MenuBarTrigger,
