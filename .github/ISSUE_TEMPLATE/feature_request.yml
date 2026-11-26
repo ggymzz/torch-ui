@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose a focused improvement for the ShopFaaS-maintained fork.
+title: "[feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Public Issues are currently disabled. Use this form only when Issues are enabled, or include the same fields in a focused PR.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user or maintainer problem cannot be solved with the current API?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or behavior
+      description: Include a minimal usage example and accessibility/keyboard considerations.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing props, composition, or consumer-side workarounds.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Compatibility and verification
+      description: Expected breaking changes, affected consumers, tests, and documentation.
+    validations:
+      required: true

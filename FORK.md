@@ -3,7 +3,7 @@
 > 本目录是 `@torch-ui/solid` 在 ShopFaaS monorepo 内的 fork，作为 workspace 成员被消费。
 > 本文档说明它与上游的关系、差异范围、以及日常维护必须遵守的契约。
 >
-> 最后更新：2026-11-26
+> 最后更新：2026-11-27
 
 ---
 
@@ -26,7 +26,7 @@
 |---|---|
 | 本 fork 远端（`origin`） | `https://github.com/ggymzz/torch-ui` |
 | 上游（`upstream`） | `https://github.com/sean-dowd-sr/torch-ui` |
-| 工作分支 | `fork/release` ⚠️ 见 §10——本机上嵌套分支名有缺陷，建议改为顶层名 |
+| 工作分支 | `fork/release` ⚠️ 见 §11——本机上嵌套分支名有缺陷，建议改为顶层名 |
 | monorepo 中的位置 | 仓库根 `torch-ui-fork/`，在根 `package.json` 的 `workspaces` 中 |
 
 消费方（三处均声明 `"@torch-ui/solid": "workspace:*"`，走 workspace 链接）：
@@ -46,7 +46,15 @@
 | 文件 | 作用 |
 |---|---|
 | `FORK.md` | 本文档，维护契约 |
-| `scripts/ref-guard.ps1` | 引用守卫：检测并修复被本机环境静默丢弃的 git 引用（§10） |
+| `CONTRIBUTING.md` | 组件规范与统一维护验证流程 |
+| `SUPPORT.md` / `SECURITY.md` | 问题分流与私密安全报告边界 |
+| `.github/workflows/ci.yml` | PR/push 质量门禁 |
+| `.github/ISSUE_TEMPLATE/` / `.github/PULL_REQUEST_TEMPLATE.md` | 低成本问题与 PR 信息模板 |
+| `.gitattributes` | 统一文本为 LF，避免换行差异改变 JSX chunk 哈希 |
+| `scripts/clean-dist.mjs` | 构建前清理旧 chunk/声明并保留 `dist/styles/`，消除 tsup 并行配置的清理竞态 |
+| `scripts/canonicalize-jsx-chunks.mjs` | 将保留 JSX 的 chunk 名规范化为内容/依赖图哈希，并重写引用 |
+| `scripts/verify-package.mjs` | package exports 与 dist 相对引用核验 |
+| `scripts/ref-guard.ps1` | 引用守卫：检测并修复被本机环境静默丢弃的 git 引用（§11） |
 
 ---
 
@@ -107,7 +115,7 @@ git -C <repo> diff --shortstat 2bd0573 HEAD
 - monorepo 内消费走 `workspace:*`，包 exports 指向**已跟踪的 `dist/`**；修改 `src/` 或影响运行时的依赖后必须先构建并提交对应 `dist/`，否则消费方仍执行旧产物。
 - `FilterBuilder` 从 forms/root barrel 暴露已有文档化 API，跨组拖拽状态按实例隔离
 - 2026-11-26 已准备 `0.6.21-shopfaas.1` 并推送版本提交与 `v0.6.21-shopfaas.1` 标签，但公共 npm 发布未发生，`latest` 未移动。用户随后明确暂停 npm 发布；当前只做 fork 本地维护，不创建新标签、不推送、不触发发布工作流。
-- 既有 `.github/workflows/publish.yml` 仅在推送 `v*` 标签时通过 GitHub OIDC 尝试发布，安装使用 `npm ci --workspaces=false`，固定 `--tag next`。工作流处于 dormant 状态，不代表发布授权。
+- 既有 `.github/workflows/publish.yml` 仅在推送 `v*` 标签时通过 GitHub OIDC 尝试发布，安装使用 `npm ci --workspaces=false`，固定 `--tag next`；构建后与 `prepublishOnly` 均执行 `scripts/verify-package.mjs`，包引用不完整时禁止进入发布。工作流处于 dormant 状态，不代表发布授权。
 - 后续 fork 版本使用 `0.6.2x-<项目标识>.<n>` 形式，避免与上游语义冲突，例如 `0.6.21-shopfaas.1`；每次发布仍需单独授权，并在版本、测试、构建与 dry-run 全部通过后创建对应 `v*` 标签。
 
 ---
@@ -163,15 +171,13 @@ bun run skill/scripts/extract-api.ts    # 从源码重新生成 API 参考
 **⑥ 验证**
 
 ```bash
-npm --workspaces=false run typecheck    # tsc --noEmit
-npm --workspaces=false test             # vitest run
-npm --workspaces=false run build        # 需要更新 dist 时执行
 npm --workspaces=false ci --dry-run --ignore-scripts
+npm --workspaces=false run verify    # typecheck + 全量单测 + build + dist 引用核验
+npm --workspaces=false run audit      # 联网检查开发与生产依赖
 npm --workspaces=false ls --depth=0
-npm --workspaces=false audit
 ```
 
-> npm 12 会把嵌套仓库内的命令上溯到父 workspace。所有 install / ci / audit / ls 命令都必须显式带 `--workspaces=false`，否则可能检查或修改错误目录。
+> npm 12 会把嵌套仓库内的命令上溯到父 workspace。所有 install / ci / audit / ls 命令都必须显式带 `--workspaces=false`，否则可能检查或修改错误目录。`verify` 保持离线可复现；CI 在干净检出后还会用 `git diff --exit-code` 检查 `dist/`、根级 `styles/`、`package.json` 与锁文件是否漏提交。
 
 涉及交互 / 焦点 / 可访问性的改动，还应在消费方（`shopfaas-store` 或 `shopfaas-suite`）
 实跑验证，不要只看单测。
@@ -180,38 +186,43 @@ npm --workspaces=false audit
 
 提交信息格式：`type(scope): 中文描述`，与现有提交保持一致。
 
-**⑧ 提交后立刻验证引用（本机硬要求，见 §10）**
+**⑧ 提交后立刻验证引用（本机硬要求，见 §11）**
 
 本机 git **写不进需要新建目录的引用**，且 `.git/refs` 下的文件可能被环境静默移除。
-`post-commit` hook 已安装（§10.5），但仍要确认：
+`post-commit` hook 已安装（§11.5），但仍要确认：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ref-guard.ps1 -All -Verify
 ```
 
 输出 `OK` 才算提交真的落地；报 `[LOST]` 就跑一次不带 `-Verify` 的同命令即可修复。
-分支被 `git gc` 打包后只剩 `packed-refs` 条目属正常，守卫按 git 语义解析，不会误报（§10.5）。
+分支被 `git gc` 打包后只剩 `packed-refs` 条目属正常，守卫按 git 语义解析，不会误报（§11.5）。
 
 ---
 
-## 6. dist 与提交策略
+## 7. dist 与提交策略
 
 上游在 `chore: include dist for github installs` 之后将 `dist/` 纳入版本控制。
 本 fork 的 `main`、`module`、`types` 与所有 `exports` 均指向 `dist/`；monorepo 的
 `workspace:*` 链接只负责解析包路径，**不会让消费方直接执行 `src/`**。
 
-**既定决策：继续跟踪 `dist/`，不停止跟踪。** `.gitignore` 不得忽略 `dist/`；构建入口、
-hashed `dist/chunk/*` 与声明文件必须作为同一产物集合入库。每次修改 `src/` 或影响运行时产物后，
-必须在 fork 仓库执行 `npm --workspaces=false run build`，检查完整 `dist/` diff，并验证入口引用的
+**既定决策：继续跟踪 `dist/` 与根级 `styles/`，不停止跟踪。** `.gitignore` 不得忽略 `dist/`；构建入口、
+hashed `dist/chunk/*`、声明文件与 `styles/*.css` 必须作为同一产物集合入库。每次修改 `src/` 或影响运行时产物后，
+必须在 fork 仓库执行 `npm --workspaces=false run build`，检查完整 `dist/` 与 `styles/` diff，并验证入口引用的
 每个相对 chunk/声明文件均被 Git 跟踪，再与源码、测试、CHANGELOG 一并提交。仅改文档且未触碰
 运行时依赖时，构建应无产物变化。
+
+构建先清除 `dist/` 中除 `dist/styles/` 外的旧产物，避免 tsup 多配置并行时旧 chunk 残留；构建脚本独占清理并关闭 tsup 自带 clean；保留 CSS 目录可防止 Vite 在重建窗口缓存到不存在的样式导出。随后对保留 JSX 的 chunk 名称做
+内容与依赖图哈希规范化并重写所有引用，消除 Windows 源码绝对路径和 LF/CRLF 对文件名的影响。
+`.gitattributes` 统一文本换行。禁止手工改名 chunk 或绕过这两个构建脚本；最终以
+`npm --workspaces=false run verify` 的包入口与相对引用核验为准。
 
 这样会增加提交中的产物文件数，但能保证 store、suite、spa-shared 以及 git 安装方式
 取得与源码一致的实现。不得用 `git rm -r --cached dist/` 作为维护手段。
 
 ---
 
-## 7. 环境恢复
+## 8. 环境恢复
 
 **注意：本目录被父仓库 `.gitignore` 忽略，且未登记为 submodule。**
 父仓库 clone 后本目录为空，需单独获取：
@@ -220,7 +231,7 @@ hashed `dist/chunk/*` 与声明文件必须作为同一产物集合入库。每�
 cd <repo-root>
 git clone https://github.com/ggymzz/torch-ui.git torch-ui-fork
 cd torch-ui-fork
-git checkout fork/release     # ⚠️ 本机上此分支名有缺陷，见 §10.4
+git checkout fork/release     # ⚠️ 本机上此分支名有缺陷，见 §11.4
 npm --workspaces=false install       # 安装组件库自身依赖（构建 / 测试用）
 cd ..
 bun install                   # monorepo 侧链接 workspace
@@ -228,15 +239,15 @@ bun install                   # monorepo 侧链接 workspace
 
 > **本机额外坑**：这台机器上 **git 写不进需要新建目录的引用**（`git commit` 在
 > `fork/release` 这类分支上会报成功但引用没落盘），且 `.git/refs` 下的文件可能被
-> 环境静默移除。**在本仓库做任何 git 写操作前必读 §10。**
+> 环境静默移除。**在本仓库做任何 git 写操作前必读 §11。**
 
 ---
 
-## 8. 分支现状
+## 9. 分支现状
 
 | 分支 | 状态 | 处置 |
 |---|---|---|
-| `fork/release` | 工作分支；维护提交 `de7dacf` 与发布准备提交 `7a7fb5f` 已推送；npm 发布暂停 | **在用，保留**；⚠️ 嵌套名，本机有缺陷（§10.4） |
+| `fork/release` | 工作分支；本地维护提交领先 `origin/fork/release` 2 个；npm 发布暂停 | **在用，保留**；⚠️ 嵌套名，本机有缺陷（§11.4） |
 | `main` | 等于上游快照 `2bd0573` | 保留（作为上游基线） |
 | `pr/upstream-a11y-i18n-fixes` | `fork/release` 的前 4 个提交（`f848cfc`→`1b7e595`），对上游仍有价值 | **保留**（是给上游的 PR 分支） |
 | `fix/a11y-i18n-and-component-fixes` | 2026-07 ~ 08 的开发线，18 个提交 | 建议归档 |
@@ -255,7 +266,7 @@ bun install                   # monorepo 侧链接 workspace
 
 ---
 
-## 9. 已知边界
+## 10. 已知边界
 
 - 仓库必须保持私有并严格控制访问权限。当前 `origin` 的 GitHub 可见性为 Public，与仓库安全策略冲突；未获用户明确授权前不得更改可见性，也不得把任何密钥或受保护内容推入该远端。
 - 组件总数 99 个、约 26,000 行，**这部分代码无需我们维护**——它们是上游的成果。
@@ -268,13 +279,13 @@ bun install                   # monorepo 侧链接 workspace
 
 ---
 
-## 10. 本机环境约束：git 无法写入需要新建目录的引用
+## 11. 本机环境约束：git 无法写入需要新建目录的引用
 
 > 2026-09-16 实测。**这是本机环境的问题，不是 fork 自身的问题，也不是上游代码的问题。**
 > 但它会伪装成「仓库损坏 / 历史丢失」，并让 `git commit`、`git fetch`、`git branch`
 > 的成功输出变得不可信。**在本仓库做 git 写操作前必读本节。**
 
-### 10.1 现象
+### 11.1 现象
 
 `git commit` 打印成功，但引用没落盘：
 
@@ -300,7 +311,7 @@ HEAD 变成 unborn，于是 `status` 相对「空 HEAD」把所有文件都算�
 **提交对象是完好的**（`git cat-file -t 23ab9ca` → `commit`，父链完整可溯），
 **reflog 也是写进去了的**——这正是恢复的依据。
 
-### 10.2 根因（已定位到单一步骤）
+### 11.2 根因（已定位到单一步骤）
 
 > **git 在本机的 `.git/refs/` 下无法创建新的子目录。**
 > 凡引用路径需要新建目录的写入（`git commit` 到 `feature/x` 这类分支、
@@ -347,7 +358,7 @@ HEAD 变成 unborn，于是 `status` 相对「空 HEAD」把所有文件都算�
    "reason":"trash-failed","detail":"genie-trash failed; refusing fallback delete"}
   ```
 
-### 10.3 额外风险：`.git/refs` 下的文件会凭空消失
+### 11.3 额外风险：`.git/refs` 下的文件会凭空消失
 
 不只是「写不进去」——**已经存在的引用文件也会在没有删除操作的情况下消失**：
 
@@ -357,22 +368,21 @@ HEAD 变成 unborn，于是 `status` 相对「空 HEAD」把所有文件都算�
   导致后续在它里面执行的 git 命令静默回退到父仓库。
 
 **含义：连「手工补写引用」这个兜底手段本身也不可靠。**
-唯一真正可靠的兜底是**推送远端**——本地引用不可信任（§10.4 第 1 条）。
+唯一真正可靠的兜底是**推送远端**——本地引用不可信任（§11.4 第 1 条）。
 
-### 10.4 应对（按推荐顺序）
+### 11.4 应对（按推荐顺序）
 
-1. **把工作推到远端（最重要）。** GitHub 上的 `origin/fork/release` 是目前唯一
-   不会丢的载体。本地引用会丢，reflog 也可能被环境一并清理，远端是最后一道防线。
+1. **在获得明确授权后把工作推到远端。** GitHub 上的 `origin/fork/release` 可作为本地引用丢失时的备份载体；当前维护批次未获推送授权，不得擅自执行。远端当前为 Public，与仓库安全策略冲突，可见性变更也必须单独授权。
    （2026-09-16 实测：直连被 reset，走本机代理 `git -c http.proxy=http://127.0.0.1:7897 push` 可通；
    推送的是几 KB 的提交对象，不涉大文件流量。）
 2. **分支名改用顶层形式（根治本机缺陷）。** 只要分支名不含 `/`（`release`、
    `fix-a11y-i18n`，而不是 `fork/release`、`fix/xxx`），git 的写入路径就完全正常——
    已用真实仓库对照验证。改名后 `post-commit` hook 基本不会再触发修复。
 3. **改本仓库优先在非沙箱终端操作**；或把 `torch-ui-fork/.git` 加入安全软件排除项。
-4. **不要只信 git 的成功输出**，每次写操作后跑一次 §10.5 的守卫脚本。
+4. **不要只信 git 的成功输出**，每次写操作后跑一次 §11.5 的守卫脚本。
 5. 仓库**必须配远端**：本次正是靠 `origin/fork/release` 与 reflog 才能无损对照恢复。
 
-### 10.5 引用守卫脚本与 hook
+### 11.5 引用守卫脚本与 hook
 
 `scripts/ref-guard.ps1`（本仓库自带，纯 ASCII、无 BOM）：
 
@@ -394,8 +404,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ref-guard.ps1 -All -
   （2026-09-27 之前的版本只看 loose，把 5 个已打包分支全误报为 `LOST`，详见 CHANGELOG）。
   `-All` 的检查集合同样纳入只存在于 `packed-refs` 的分支——否则打包后的分支会整个逃出检查范围。
 - **`LOST`**（loose 与 packed 都解析不到、reflog 有值）→ 默认自动重建，这是安全的。
+- **`CORRUPT`**（loose 内容不是完整 SHA、reflog 有值）→ 默认从 reflog 重建；修复后必须回读并逐字比较 SHA，写入或回读不一致仍返回非零。
 - **`STALE`**（解析到的值与 reflog 不一致）→ **默认只报告**。因为该值可能是被
   有意设成的（例如刻意丢弃了某个提交），盲目覆盖会把回退动作撤销。
+- ref 与 reflog 同时缺失、loose 内容损坏且无有效 reflog、或 reflog 损坏时均视为**不可验证问题**，
+  不再静默跳过；只有不存在 reflog但 packed-refs 中引用有效时才按健康状态接受。
+  修复模式仍有未解决项时返回非零。
+- 普通仓库与 linked worktree 均通过 `git rev-parse` 解析 metadata；拒绝把子目录误判到父仓库。
 - `-RepoRoot` 可显式指定仓库；省略时取脚本所在目录的父目录。
 
 **`post-commit` hook 已安装**（`.git/hooks/post-commit`），每次提交后静默跑一次修复，
@@ -423,7 +438,7 @@ $body = @(
 
 hook 文件必须是 **LF 换行**（CRLF 会导致 sh 报 `bad interpreter`）。
 
-### 10.6 手工恢复配方（脚本失效时的兜底）
+### 11.6 手工恢复配方（脚本失效时的兜底）
 
 **关键点：每个分支的最后 sha 都在 `.git/logs/refs/heads/<分支>` 的 reflog 末行里。**
 
@@ -457,7 +472,7 @@ git -C $repo status --short          # 期望为空
   `rev-list --count` 数字突变）。操作前先用
   `git -C <目录> rev-parse --show-toplevel` 确认落在预期仓库。
 
-### 10.7 判定要点小结
+### 11.7 判定要点小结
 
 - 看到 `your current branch 'X' does not have any commits yet` + `status` 满屏 `A`：
   **先去文件系统确认 `.git/refs/heads/<X>` 这个文件在不在**，不要急着认为历史丢了。

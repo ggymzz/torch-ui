@@ -5,6 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  KobalteTabs,
   MegaMenu,
   MegaMenuBar,
   MegaMenuBarLink,
@@ -31,15 +32,13 @@ import {
   Pagination,
   Sidebar,
   Tabs,
-  Tabs2,
   TabsContent,
   TabsList,
   TabsTrigger,
   ViewSwitcher
-} from "../chunk/FEGIUHF5.jsx";
-import "../chunk/7LKLFKHL.jsx";
-import "../chunk/IKNH2HXI.jsx";
-import "../chunk/45MX2UXX.jsx";
+} from "../chunk/17036CA4C4B32DE6.jsx";
+import "../chunk/EAFF968DBC5875F6.jsx";
+import "../chunk/F53127824ECD50F7.jsx";
 export {
   Breadcrumbs,
   DropdownMenu,
@@ -47,7 +46,7 @@ export {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Tabs as KobalteTabs,
+  KobalteTabs,
   MegaMenu,
   MegaMenuBar,
   MegaMenuBarLink,
@@ -73,7 +72,7 @@ export {
   MenuBarTrigger,
   Pagination,
   Sidebar,
-  Tabs2 as Tabs,
+  Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,

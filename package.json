@@ -10,12 +10,16 @@
     "LICENSE",
     "README.md",
     "CHANGELOG.md",
+    "SUPPORT.md",
+    "SECURITY.md",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsup --silent && node scripts/copy-styles.mjs",
+    "build": "node scripts/clean-dist.mjs && tsup --silent && node scripts/canonicalize-jsx-chunks.mjs && node scripts/copy-styles.mjs",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run build",
+    "verify": "npm run typecheck && npm test && npm run build && node scripts/verify-package.mjs",
+    "audit": "npm --workspaces=false audit && npm --workspaces=false audit --omit=dev",
+    "prepublishOnly": "npm run build && node scripts/verify-package.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
@@ -36,12 +40,9 @@
     "type": "git",
     "url": "git+https://github.com/ggymzz/torch-ui.git"
   },
-  "homepage": "https://torch-ui.dev",
+  "homepage": "https://github.com/ggymzz/torch-ui#readme",
   "engines": {
-    "node": ">=18"
-  },
-  "bugs": {
-    "url": "https://github.com/ggymzz/torch-ui/issues"
+    "node": ">=20.19.0"
   },
   "author": "Sean Dowd <sean.dowd.sr@gmail.com>",
   "license": "MIT",

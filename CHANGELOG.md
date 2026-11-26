@@ -8,15 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Maintenance gate**: added PR/push CI with locked installation, typecheck, full Vitest, build, package/dist reference verification, generated-artifact drift detection for tracked and untracked files under `dist/`, root `styles/`, package metadata and lockfile, and development/production dependency audits. Checkout credentials are not persisted and Actions are pinned to immutable commit SHAs.
+- **Local verification**: added `npm --workspaces=false run verify` as the single offline maintainer gate, plus `scripts/verify-package.mjs` to validate package targets and every relative JS/JSX/declaration import under `dist/`.
+- **Contributor intake**: added support/security boundaries, issue forms, a PR checklist, and CODEOWNERS so the sole maintainer receives actionable reports without enabling a public support commitment.
 - **`FilterBuilder`**: restored the documented public API from the `forms` and root barrels, including `FilterBuilder`, `newGroup`, `newRule`, `filterGroupToExpression`, and their public types. The API reference existed, but the package exports did not expose it.
 
 ### Changed
-- **Release tooling**: the dormant tag-triggered publish workflow now installs from `package-lock.json` with `npm ci --workspaces=false`; package repository and issue metadata point to this fork while upstream authorship and licensing remain unchanged.
+- **Build reproducibility**: package exports are now regenerated for every non-watch build, including CI, instead of following separate local and CI branches. Builds now remove stale `dist/` entries except `dist/styles/` before parallel tsup runs, normalize text to LF through `.gitattributes`, and rename preserved-JSX chunks from path/line-ending-sensitive hashes to transitive content/dependency-graph hashes while rewriting every reference. Duplicate destination hashes fail the build before any rename. The build script exclusively owns cleanup by disabling tsup's own clean step; preserving the CSS directory prevents Vite from caching a missing style export while artifacts are rebuilt. Clean repeated and cross-path builds are byte-identical without leaving stale chunks.
+- **Toolchain**: declared Node.js `>=20.19.0`, matching the installed development tooling; removed the disabled GitHub Issues URL and pointed package homepage metadata at this fork while retaining upstream authorship and licensing.
+- **Release tooling**: the dormant tag-triggered publish workflow installs from `package-lock.json` with `npm ci --workspaces=false` and verifies package targets and relative references after building; `prepublishOnly` enforces the same build-and-verification gate. Package repository metadata points to this fork while upstream authorship and licensing remain unchanged.
 
 ### Fixed
+- **Git reference guard**: linked worktrees are resolved through Git metadata, parent-repository fallback is rejected, missing refs without reflogs are reported as unverifiable, malformed loose refs and malformed reflogs fail closed, repairs are read back and compared with the expected SHA, and repair mode returns nonzero when any problem remains unresolved.
+- **JSX chunk canonicalization**: chunk names now include transitive dependency identities instead of only direct dependency content hashes, and duplicate destination names abort before files are renamed. Different dependency graphs can no longer silently overwrite one another on platforms where rename replaces an existing file.
 - **`FilterBuilder`**: moved cross-group drag state from a module-level signal into each `FilterBuilder` instance and forwarded it through nested groups. One builder could previously expose drop zones in every other builder; dropping there removed the item from the source tree but could not find the destination group, silently losing it. Cross-group state now starts only for primary-button drags, and document listeners are cleaned up on pointer completion, cancellation, and component disposal.
 
 ## [0.6.21-shopfaas.1] - 2026-11-26
+
+> Prepared locally; **not published to npm**. Public npm `latest` remains upstream `0.6.20`.
 
 ### Removed
 - **Dependencies**: dropped the accidental self-dependency `"@torch-ui/solid"` from `dependencies`. Because this package *is* `@torch-ui/solid`, the declaration made npm resolve the published copy into `node_modules/@torch-ui/solid` (0.6.20) and recursively nest a second one (0.6.19) beneath it — pure install/build noise. No source file imports `@torch-ui/solid`; the only consumers are workspace links (`workspace:*`) from `shopfaas-store`, `shopfaas-suite` and `packages/spa-shared`.

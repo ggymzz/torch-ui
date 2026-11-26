@@ -12,6 +12,10 @@
     always be rebuilt from the reflog. Plain file IO (used by this script)
     works fine - only git's own lock/rename path is affected.
 
+    Git metadata is resolved through git rev-parse, so linked worktrees are
+    supported and a non-repository subdirectory cannot silently fall back to
+    its parent repository.
+
     This script compares every target ref's resolved value with the last line
     of its reflog and, unless -Verify is given, rewrites the file directly.
     A ref resolves to its loose file when that exists, otherwise to its entry
@@ -43,7 +47,7 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ref-guard.ps1 -All
 
 .NOTES
-    Exit codes: 0 = clean or repaired, 1 = problem found in -Verify mode,
+    Exit codes: 0 = clean or fully repaired, 1 = problem found or unresolved,
                 2 = fatal error (not a repository, unreadable HEAD, ...).
 #>
 [CmdletBinding()]
@@ -72,6 +76,28 @@ function Get-RepoRoot {
     $scriptDir = $PSScriptRoot
     if ([string]::IsNullOrWhiteSpace($scriptDir)) { $scriptDir = (Get-Location).Path }
     return [System.IO.Path]::GetFullPath((Split-Path -Parent $scriptDir))
+}
+
+function Resolve-GitDirectories {
+    param([string] $Root)
+
+    $rootPath = [System.IO.Path]::GetFullPath($Root)
+    $topLevel = (& git -C $rootPath rev-parse --show-toplevel).Trim()
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($topLevel)) {
+        throw 'path is not the root of its own git worktree'
+    }
+    $topLevel = [System.IO.Path]::GetFullPath($topLevel).TrimEnd([System.IO.Path]::DirectorySeparatorChar)
+    if ($topLevel -ne $rootPath) {
+        throw 'path is not the root of its own git worktree'
+    }
+
+    $gitDir = (& git -C $rootPath rev-parse --path-format=absolute --git-dir).Trim()
+    $commonDir = (& git -C $rootPath rev-parse --path-format=absolute --git-common-dir).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not [System.IO.Directory]::Exists($gitDir) -or -not [System.IO.Directory]::Exists($commonDir)) {
+        throw 'git did not resolve its metadata directories'
+    }
+
+    return [pscustomobject]@{ GitDir = $gitDir; CommonDir = $commonDir }
 }
 
 function Get-HeadRefName {
@@ -138,7 +164,8 @@ function Set-RefFile {
         $null = [System.IO.Directory]::CreateDirectory($dir)
     }
     [System.IO.File]::WriteAllBytes($p, [System.Text.Encoding]::ASCII.GetBytes($Sha + "`n"))
-    return [System.IO.File]::Exists($p)
+    if (-not [System.IO.File]::Exists($p)) { return $false }
+    return ([System.IO.File]::ReadAllText($p).Trim() -ceq $Sha)
 }
 
 function Get-AllLocalRefNames {
@@ -174,9 +201,14 @@ try {
     exit 2
 }
 
-$gitDir = Join-Path $root '.git'
-if (-not [System.IO.Directory]::Exists($gitDir)) {
-    Write-Output ('FATAL: not a git repository (no .git directory): ' + $root)
+$gitDir = ''
+$commonDir = ''
+try {
+    $paths = Resolve-GitDirectories -Root $root
+    $gitDir = $paths.GitDir
+    $commonDir = $paths.CommonDir
+} catch {
+    Write-Output ('FATAL: ' + $_.Exception.Message)
     exit 2
 }
 
@@ -184,7 +216,7 @@ Write-Line ('ref-guard: repo = ' + $root)
 
 $targets = New-Object System.Collections.ArrayList
 if ($All) {
-    foreach ($n in (Get-AllLocalRefNames -GitDir $gitDir)) { [void]$targets.Add($n) }
+    foreach ($n in (Get-AllLocalRefNames -GitDir $commonDir)) { [void]$targets.Add($n) }
 } else {
     $headRef = Get-HeadRefName -GitDir $gitDir
     if ($null -ne $headRef) { [void]$targets.Add($headRef) }
@@ -199,15 +231,19 @@ $problems = 0
 $repaired = 0
 
 foreach ($refName in $targets) {
-    $expected = Get-LastReflogSha -GitDir $gitDir -RefName $refName
-    $actual   = Get-ResolvedRefSha -GitDir $gitDir -RefName $refName
+    $expected = Get-LastReflogSha -GitDir $commonDir -RefName $refName
+    $actual   = Get-ResolvedRefSha -GitDir $commonDir -RefName $refName
+
+    $actualInvalid = ($null -ne $actual -and -not (Test-Sha $actual))
 
     if (-not (Test-Sha $expected)) {
-        if ($null -eq $expected) {
-            # no reflog: nothing authoritative to compare against
-            if ($null -eq $actual) {
-                Write-Line ('  [WARN ] ' + $refName + ' : no ref file and no reflog') $true
-            }
+        if ($null -eq $actual -or $actualInvalid) {
+            $reason = if ($null -eq $actual) { 'no ref file and no valid reflog' } else { 'invalid ref file and no valid reflog' }
+            Write-Line ('  [WARN ] ' + $refName + ' : ' + $reason) $true
+            $problems++
+        } elseif ([System.IO.File]::Exists((Join-Path (Join-Path $commonDir 'logs') ($refName -replace '/', '\')))) {
+            Write-Line ('  [WARN ] ' + $refName + ' : invalid reflog; resolved ref cannot be verified') $true
+            $problems++
         }
         continue
     }
@@ -215,24 +251,24 @@ foreach ($refName in $targets) {
     if ($actual -eq $expected) { continue }
 
     $problems++
-    $state = if ($null -eq $actual) { 'LOST' } else { 'STALE' }
-    Write-Line ('  [' + $state + '] ' + $refName + ' : resolved=' + $(if ($null -eq $actual) { '<missing>' } else { $actual.Substring(0, 12) }) + ' reflog=' + $expected.Substring(0, 12)) $true
+    $state = if ($null -eq $actual) { 'LOST' } elseif ($actualInvalid) { 'CORRUPT' } else { 'STALE' }
+    $actualDisplay = if ($null -eq $actual) { '<missing>' } elseif ($actualInvalid) { '<invalid>' } else { $actual.Substring(0, 12) }
+    Write-Line ('  [' + $state + '] ' + $refName + ' : resolved=' + $actualDisplay + ' reflog=' + $expected.Substring(0, 12)) $true
 
     if ($Verify) { continue }
 
-    # LOST (file gone, reflog has the truth) is always safe to rebuild.
-    # STALE (file exists but disagrees) needs -Force: the file may have been
-    # set on purpose, e.g. when a commit was deliberately dropped.
+    # LOST and CORRUPT can always be rebuilt from a valid reflog.
+    # STALE needs -Force: the ref may have been set on purpose.
     if ($state -eq 'STALE' -and -not $Force) {
         Write-Line ('  [SKIP ] ' + $refName + ' : stale, kept as-is (pass -Force to overwrite)') $true
         continue
     }
 
-    if (Set-RefFile -GitDir $gitDir -RefName $refName -Sha $expected) {
+    if (Set-RefFile -GitDir $commonDir -RefName $refName -Sha $expected) {
         $repaired++
         Write-Line ('  [FIXED] ' + $refName + ' -> ' + $expected.Substring(0, 12)) $true
     } else {
-        Write-Line ('  [FAILED] ' + $refName + ' : could not write ref file') $true
+        Write-Line ('  [FAILED] ' + $refName + ' : could not write and verify ref file') $true
     }
 }
 
@@ -247,4 +283,6 @@ if ($Verify) {
 }
 
 Write-Line ('ref-guard: ' + $problems + ' problem(s) found, ' + $repaired + ' repaired')
-exit 0
+if ($repaired -eq $problems) { exit 0 }
+Write-Line ('ref-guard: ' + ($problems - $repaired) + ' problem(s) remain unresolved')
+exit 1

@@ -2,6 +2,37 @@
 
 Guidelines for building and maintaining components in this library. Every component should follow these practices.
 
+## 0. Maintainer workflow
+
+This fork currently supports ShopFaaS workspace consumers. It is not a general-purpose support service, and no public response-time commitment is made.
+
+1. Use Node.js 20.19 or newer (Node.js 24 matches CI), Git, and npm.
+2. From this fork directory, install exactly the locked dependencies:
+
+   ```bash
+   npm ci --workspaces=false
+   ```
+
+3. Make the smallest focused change. Component changes must also follow sections 1–11 and the API reference under `skill/reference/`.
+4. Run the complete local gate:
+
+   ```bash
+   npm --workspaces=false run verify
+   ```
+
+   `verify` runs typecheck, all Vitest tests, the build, and package/dist reference checks. It is intentionally offline; run `npm --workspaces=false run audit` separately when network access is available.
+5. If source, public exports, styles, or runtime dependencies changed, keep the regenerated `dist/` and root `styles/` in the same commit. CI rejects uncommitted generated artifacts. The build script removes stale `dist/` entries except `dist/styles/` before compilation, disables tsup's own clean step, and canonicalizes preserved-JSX chunk names; keeping CSS targets in place avoids Vite resolution failures during rebuilds. Do not hand-edit generated chunks or bypass these scripts. `.gitattributes` keeps source and generated text at LF.
+6. Update the affected API reference and `CHANGELOG.md`. For interaction, focus, or accessibility changes, also smoke-test the real consumer page.
+7. Open a focused PR with reproduction, root cause, verification evidence, and any follow-up. Public Issues are disabled; see `SUPPORT.md`. Security reports follow `SECURITY.md` and must not be opened publicly.
+
+On the maintainer's Windows machine, use a top-level branch name when possible and run the reference guard after commits:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ref-guard.ps1 -All -Verify
+```
+
+The guard exits nonzero for lost, stale, or unverifiable refs. Lost refs can be rebuilt from reflogs; stale refs require explicit `-Force`.
+
 ---
 
 ## 1. Color Tokens
@@ -57,8 +88,8 @@ All form-like components expose this standard set:
 | Prop | Type | Purpose |
 |---|---|---|
 | `label` | `string` | Visible label |
-| `helperText` | `string` | Hint shown below the control |
-| `error` | `string` | Error message; also triggers invalid styling |
+| `helperText` | `JSX.Element` | Hint shown below the control |
+| `error` | `JSX.Element` | Error message; also triggers invalid styling |
 | `bare` | `boolean` | Suppress label/helper/error (control only) |
 | `required` | `boolean` | Shows `*` indicator on label |
 | `optional` | `boolean` | Shows "optional" when `!required` |
@@ -67,6 +98,25 @@ All form-like components expose this standard set:
 | `disabled` | `boolean` | Always a named prop, never only via spread |
 | `size` | `ComponentSize` | From prop or `useComponentSize()` context; default `md` |
 | `class` | `string` | Applied to the root wrapper via `cn()` |
+
+Current `Select` usage uses `options` plus the typed `onValueChange` callback:
+
+```tsx
+import { createSignal } from 'solid-js'
+import { Select } from '@torch-ui/solid/forms'
+
+const [value, setValue] = createSignal('draft')
+
+<Select
+  label="Status"
+  value={value()}
+  options={[
+    { value: 'draft', label: 'Draft' },
+    { value: 'published', label: 'Published' },
+  ]}
+  onValueChange={setValue}
+/>
+```
 
 ## 5. Prop Destructuring
 

@@ -2,24 +2,34 @@
 
 A SolidJS component library built on [Kobalte](https://kobalte.dev) primitives and [Tailwind CSS](https://tailwindcss.com).
 
+## Maintenance status
+
+This is the ShopFaaS-maintained fork of TorchUI. Upstream stopped at `0.6.20`; this fork carries the fixes and features used by ShopFaaS.
+
+- **npm publication is paused.** The public npm `latest` remains upstream `0.6.20`. Version `0.6.21-shopfaas.1` is prepared locally and has **not** been published.
+- The supported consumption path is the ShopFaaS monorepo workspace, which resolves this package to the tracked `dist/` and `styles/` artifacts.
+- Public Issues and Discussions are disabled. See [SUPPORT.md](SUPPORT.md) for bug/feature intake and [SECURITY.md](SECURITY.md) for private security reporting.
+
 ## Installation
 
+### ShopFaaS workspace
+
+Run `bun install` from the monorepo root. The store, suite, and `packages/spa-shared` consume this fork through `workspace:*`; no separate package install is needed.
+
+For development inside this fork:
+
 ```bash
-# npm
-npm install @torch-ui/solid
-
-# pnpm
-pnpm add @torch-ui/solid
-
-# yarn
-yarn add @torch-ui/solid
-
-# bun
-bun add @torch-ui/solid
-
-# deno
-deno add npm:@torch-ui/solid
+npm ci --workspaces=false
+npm --workspaces=false run verify
 ```
+
+Use Node.js 20.19 or newer; Node.js 24 is the CI baseline. Always pass `--workspaces=false` to npm commands run inside this nested repository.
+
+`verify` is the offline maintainer gate. Every build removes stale `dist/` output except the `dist/styles/` directory, then generates LF-normalized JSX chunks with path-independent names, so clean clones and repeated builds produce the same artifact set. The build script owns cleanup and disables tsup's own clean step; keeping the CSS targets in place also prevents Vite from caching a missing export during rebuilds. Run `npm --workspaces=false run audit` separately when network access is available.
+
+### Published releases
+
+Do not assume `npm install @torch-ui/solid` installs this fork's changes. External consumers should wait for an explicitly published fork release or use a maintainer-authorized Git revision.
 
 ## Setup
 
@@ -32,7 +42,7 @@ After installing, add a `@source` directive to your main CSS file so Tailwind sc
 @source "../node_modules/@torch-ui/solid/dist";
 ```
 
-For class-based dark mode (e.g. `<body class="dark">`), add the custom variant:
+For class-based dark mode (e.g. `<html class="dark">`), add the custom variant:
 
 ```css
 @import "tailwindcss";
@@ -66,9 +76,10 @@ function App() {
 
 ### Forms
 - Input, TextArea, Select, Checkbox, Switch, RadioGroup
-- NumberField, Slider, DatePicker, DateRangePicker, ColorPicker, FileUpload
-- Autocomplete, MultiSelect, CodeInput
+- NumberField, Slider, DatePicker, DateRangePicker, TimePicker, ColorPicker, FileUpload
+- Autocomplete, MultiSelect, CodeInput, FilterBuilder
 - FieldPicker, ReorderableList, RelativeDateDefaultInput
+- FilterBuilder helpers: `newGroup`, `newRule`, `filterGroupToExpression`
 
 ### Layout
 - Card, Grid, Container, Section, Inline, Divider
@@ -178,7 +189,13 @@ This runs before paint so dark mode users see dark immediately. `<DarkModeToggle
 
 ## Documentation
 
-For full documentation and examples, visit: https://torch-ui.dev
+- [Component API reference](skill/reference/)
+- [Maintenance contract](FORK.md)
+- [Contributing and verification](CONTRIBUTING.md)
+- [Support scope](SUPPORT.md)
+- [Security reporting](SECURITY.md)
+
+The upstream documentation remains available at https://torch-ui.dev, but it may describe APIs that differ from this fork.
 
 ## Icons
 
@@ -206,7 +223,8 @@ You can override as many or as few icons as you like — unspecified icons fall 
 | [tailwindcss](https://tailwindcss.com) | ^4.0.0 | Required |
 | [@kobalte/core](https://kobalte.dev) | >=0.13.11 | Required — accessible primitives (ARIA, keyboard nav) |
 | [chart.js](https://www.chartjs.org) | ^4.0.0 | Optional — only needed if using `Chart` or `Sparkline` |
-| [prismjs](https://prismjs.com) | ^1.29.0 | Optional — only needed if using `CodeBlock` |
+
+`CodeBlock` does not require Prism as a peer dependency.
 
 ## License
 

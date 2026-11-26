@@ -1,50 +1,18 @@
-import { Pagination } from './ZSJFXNML.js';
-import { __export, Polymorphic, normalizeHex, parseColor, Avatar, neutralColorClass, shapeClasses, avatarSizeClasses, useIcons, useLocaleConfig, Input, Button, Dialog2, AlertDialog, resolveLocale, mergeDefaultProps, combineStyle, COLOR_INTL_TRANSLATIONS } from './XL6HKB6V.js';
-import { cn } from './BP5LULVE.js';
-import { delegateEvents, createComponent, mergeProps, memo, spread, insert, effect, setAttribute, setStyleProperty, className, style, template } from 'solid-js/web';
-import { createContext, useContext, createSignal, createEffect, onCleanup, Show, on, splitProps, createMemo, For, onMount, createUniqueId, mergeProps as mergeProps$1 } from 'solid-js';
+import { Pagination } from './T5KGSDUI.js';
+import { normalizeHex, Avatar, neutralColorClass, shapeClasses, avatarSizeClasses, useIcons, useLocaleConfig, Input, Button, Dialog, AlertDialog, resolveLocale } from './AVYZWJ74.js';
+import { cn } from './CZPH5U6S.js';
+import { delegateEvents, createComponent, spread, mergeProps, insert, effect, setAttribute, setStyleProperty, memo, className, style, template } from 'solid-js/web';
+import { createContext, splitProps, createSignal, useContext, Show, createMemo, For, createEffect, on, onCleanup, onMount, createUniqueId, mergeProps as mergeProps$1 } from 'solid-js';
+import { ColorSwatch as ColorSwatch$1 } from '@kobalte/core/color-swatch';
+import { parseColor } from '@kobalte/core/colors';
+import { Image as Image$1 } from '@kobalte/core/image';
 
-var COLOR_SWATCH_INTL_TRANSLATIONS = {
-  roleDescription: "Color Swatch",
-  transparent: "transparent"
-};
-function ColorSwatchRoot(props) {
-  const defaultId = `colorswatch-${createUniqueId()}`;
-  const mergedProps = mergeDefaultProps({
-    id: defaultId,
-    translations: COLOR_SWATCH_INTL_TRANSLATIONS
-  }, props);
-  const [local, others] = splitProps(mergedProps, ["style", "value", "colorName", "aria-label", "translations"]);
-  const ariaLabel = () => {
-    const colorName = local.colorName ?? (local.value.getChannelValue("alpha") === 0 ? local.translations.transparent : local.value.getColorName(COLOR_INTL_TRANSLATIONS));
-    return [colorName, local["aria-label"]].filter(Boolean).join(", ");
-  };
-  return createComponent(Polymorphic, mergeProps({
-    as: "div",
-    role: "img",
-    get ["aria-roledescription"]() {
-      return local.translations.roleDescription;
-    },
-    get ["aria-label"]() {
-      return ariaLabel();
-    },
-    get style() {
-      return combineStyle({
-        "background-color": local.value.toString("css"),
-        "forced-color-adjust": "none"
-      }, local.style);
-    }
-  }, others));
-}
-var ColorSwatch = ColorSwatchRoot;
-
-// src/components/data-display/ColorSwatch.tsx
 var variantClass = {
   rounded: "rounded-lg",
   circle: "rounded-full",
   square: "rounded-none"
 };
-function ColorSwatch2(props) {
+function ColorSwatch(props) {
   const [local, a11y, rest] = splitProps(props, ["value", "variant", "colorName", "class", "style"], ["aria-label"]);
   const normalized = createMemo(() => normalizeHex(local.value ?? ""));
   const color = createMemo(() => {
@@ -57,7 +25,7 @@ function ColorSwatch2(props) {
     }
   });
   const shapeClass = createMemo(() => variantClass[local.variant ?? "rounded"]);
-  return createComponent(ColorSwatch, mergeProps({
+  return createComponent(ColorSwatch$1, mergeProps({
     get value() {
       return color();
     },
@@ -1376,119 +1344,9 @@ function Video(props) {
     return _el$;
   })();
 }
-var image_exports = {};
-__export(image_exports, {
-  Fallback: () => ImageFallback,
-  Image: () => Image,
-  Img: () => ImageImg,
-  Root: () => ImageRoot,
-  useImageContext: () => useImageContext
-});
-var ImageContext = createContext();
-function useImageContext() {
-  const context = useContext(ImageContext);
-  if (context === void 0) {
-    throw new Error("[kobalte]: `useImageContext` must be used within an `Image.Root` component");
-  }
-  return context;
-}
-function ImageFallback(props) {
-  const context = useImageContext();
-  const [canRender, setCanRender] = createSignal(context.fallbackDelay() === void 0);
-  createEffect(() => {
-    const delayMs = context.fallbackDelay();
-    if (delayMs !== void 0) {
-      const timerId = window.setTimeout(() => setCanRender(true), delayMs);
-      onCleanup(() => window.clearTimeout(timerId));
-    }
-  });
-  return createComponent(Show, {
-    get when() {
-      return memo(() => !!canRender())() && context.imageLoadingStatus() !== "loaded";
-    },
-    get children() {
-      return createComponent(Polymorphic, mergeProps({
-        as: "span"
-      }, props));
-    }
-  });
-}
-function ImageImg(props) {
-  const context = useImageContext();
-  const [loadingStatus, setLoadingStatus] = createSignal("idle");
-  createEffect(on(() => props.src, (src) => {
-    if (!src) {
-      setLoadingStatus("error");
-      return;
-    }
-    let isMounted = true;
-    const image = new window.Image();
-    const updateStatus = (status) => () => {
-      if (!isMounted) {
-        return;
-      }
-      setLoadingStatus(status);
-    };
-    setLoadingStatus("loading");
-    if (props.crossOrigin !== void 0) {
-      image.crossOrigin = props.crossOrigin;
-    }
-    if (props.referrerPolicy !== void 0) {
-      image.referrerPolicy = props.referrerPolicy;
-    }
-    image.onload = updateStatus("loaded");
-    image.onerror = updateStatus("error");
-    image.src = src;
-    onCleanup(() => {
-      isMounted = false;
-    });
-  }));
-  createEffect(() => {
-    const imageLoadingStatus = loadingStatus();
-    if (imageLoadingStatus !== "idle") {
-      context.onImageLoadingStatusChange(imageLoadingStatus);
-    }
-  });
-  return createComponent(Show, {
-    get when() {
-      return loadingStatus() === "loaded";
-    },
-    get children() {
-      return createComponent(Polymorphic, mergeProps({
-        as: "img"
-      }, props));
-    }
-  });
-}
-function ImageRoot(props) {
-  const [local, others] = splitProps(props, ["fallbackDelay", "onLoadingStatusChange"]);
-  const [imageLoadingStatus, setImageLoadingStatus] = createSignal("idle");
-  const context = {
-    fallbackDelay: () => local.fallbackDelay,
-    imageLoadingStatus,
-    onImageLoadingStatusChange: (status) => {
-      setImageLoadingStatus(status);
-      local.onLoadingStatusChange?.(status);
-    }
-  };
-  return createComponent(ImageContext.Provider, {
-    value: context,
-    get children() {
-      return createComponent(Polymorphic, mergeProps({
-        as: "span"
-      }, others));
-    }
-  });
-}
-var Image = Object.assign(ImageRoot, {
-  Fallback: ImageFallback,
-  Img: ImageImg
-});
-
-// src/components/data-display/Image.tsx
 var _tmpl$13 = /* @__PURE__ */ template(`<div>`);
 var _tmpl$211 = /* @__PURE__ */ template(`<div class="flex items-center justify-center w-full h-full bg-surface-dim border border-surface-border"><div class="text-center p-4"><svg class="w-12 h-12 mx-auto mb-2 text-ink-400"fill=none stroke=currentColor viewBox="0 0 24 24"aria-hidden=true><path stroke-linecap=round stroke-linejoin=round stroke-width=1.5 d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg><p class="text-sm text-ink-500">Failed to load image`);
-function Image2(props) {
+function Image(props) {
   const [local, others] = splitProps(props, ["src", "alt", "fallbackSrc", "showSkeleton", "fallback", "fallbackDelay", "aspectRatio", "objectFit", "scale", "scalingConstraints", "objectPosition", "rounded", "lazy", "overlay", "overlayPosition", "overlayOnHover", "onLoad", "onError", "class"]);
   const [showFallback, setShowFallback] = createSignal(false);
   const [imageLoaded, setImageLoaded] = createSignal(false);
@@ -1615,13 +1473,13 @@ function Image2(props) {
         return activeSrc();
       },
       keyed: true,
-      children: (src) => createComponent(Image, {
+      children: (src) => createComponent(Image$1, {
         onLoadingStatusChange: (status) => {
           if (status === "loaded") handleLoad();
           else if (status === "error") handleError();
         },
         get children() {
-          return [createComponent(Image.Img, mergeProps(others, {
+          return [createComponent(Image$1.Img, mergeProps(others, {
             src,
             get alt() {
               return local.alt;
@@ -1635,7 +1493,7 @@ function Image2(props) {
             get style() {
               return imageStyle();
             }
-          })), createComponent(Image.Fallback, {
+          })), createComponent(Image$1.Fallback, {
             get children() {
               return createComponent(Show, {
                 get when() {
@@ -2552,7 +2410,7 @@ function DataTable(props) {
       get when() {
         return local.editModal;
       },
-      children: (modal) => createComponent(Dialog2, {
+      children: (modal) => createComponent(Dialog, {
         get open() {
           return modal().open;
         },
@@ -2648,4 +2506,4 @@ function DataTable(props) {
 }
 delegateEvents(["click"]);
 
-export { AvatarGroup, Badge, Board, Carousel, ColorSwatch2 as ColorSwatch, DataTable, EmptyState, Image2 as Image, KEY, Kbd, KbdShortcut, Persona, StatCard, TABLE_CONTAINER_CLASS, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tag, Timeline, TreeView, Video };
+export { AvatarGroup, Badge, Board, Carousel, ColorSwatch, DataTable, EmptyState, Image, KEY, Kbd, KbdShortcut, Persona, StatCard, TABLE_CONTAINER_CLASS, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tag, Timeline, TreeView, Video };

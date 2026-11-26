@@ -47,18 +47,12 @@ const preset_options: preset.PresetOptions = {
 	cjs: false,
 }
 
-const CI =
-	process.env['CI'] === 'true' ||
-	process.env['GITHUB_ACTIONS'] === 'true' ||
-	process.env['CI'] === '"1"' ||
-	process.env['GITHUB_ACTIONS'] === '"1"'
-
 export default defineConfig((config) => {
 	const watching = !!config.watch
 
 	const parsed_options = preset.parsePresetOptions(preset_options, watching)
 
-	if (!watching && !CI) {
+	if (!watching) {
 		const package_fields = preset.generatePackageExports(parsed_options)
 		for (const key of Object.keys(package_fields.exports)) {
 			const exp = package_fields.exports[key]
@@ -102,7 +96,7 @@ export default defineConfig((config) => {
 			opt.esbuildOptions?.jsx === 'preserve' ||
 			(typeof opt.outExtension === 'function' &&
 				opt.outExtension({ format: 'esm' })?.js === '.jsx')
-		if (isPreservedJsx) return { ...opt, external: mergedExternal }
-		return { ...opt, external: mergedExternal, outExtension: () => ({ js: '.js' }) }
+		if (isPreservedJsx) return { ...opt, clean: false, external: mergedExternal }
+		return { ...opt, clean: false, external: mergedExternal, outExtension: () => ({ js: '.js' }) }
 	})
 })

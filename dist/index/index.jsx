@@ -1,8 +1,8 @@
 import {
   Code,
   Icon
-} from "../chunk/XL72HWRV.jsx";
-import "../chunk/ZY3LMGHF.jsx";
+} from "../chunk/B3808FF9F1100642.jsx";
+import "../chunk/E3B0C44298FC1C14.jsx";
 import {
   AvatarGroup,
   Badge,
@@ -29,7 +29,7 @@ import {
   Timeline,
   TreeView,
   Video
-} from "../chunk/GYO6WRZJ.jsx";
+} from "../chunk/BD7C3BBBE3D22173.jsx";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -48,11 +48,11 @@ import {
   HoverCardSeparator,
   HoverCardTrigger,
   SearchPalette
-} from "../chunk/3FQB3D4K.jsx";
+} from "../chunk/5B9BB92094E05E31.jsx";
 import {
   Chart,
   Sparkline
-} from "../chunk/DDLFTSBC.jsx";
+} from "../chunk/4E2EF7CA535C32CD.jsx";
 import {
   Banner,
   Loading,
@@ -67,7 +67,7 @@ import {
   isPasswordWeak,
   useToast,
   validatePassword
-} from "../chunk/OFROFJSJ.jsx";
+} from "../chunk/19EC3C800021F477.jsx";
 import {
   Breadcrumbs,
   DropdownMenu,
@@ -75,6 +75,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  KobalteTabs,
   MegaMenu,
   MegaMenuBar,
   MegaMenuBarLink,
@@ -101,13 +102,11 @@ import {
   Pagination,
   Sidebar,
   Tabs,
-  Tabs2,
   TabsContent,
   TabsList,
   TabsTrigger,
   ViewSwitcher
-} from "../chunk/FEGIUHF5.jsx";
-import "../chunk/7LKLFKHL.jsx";
+} from "../chunk/17036CA4C4B32DE6.jsx";
 import {
   AccordionContent,
   AccordionContentStyled,
@@ -141,7 +140,7 @@ import {
   DarkModeToggle,
   DatePicker,
   DateRangePicker,
-  Dialog2 as Dialog,
+  Dialog,
   Divider,
   Drawer,
   FieldPicker,
@@ -150,7 +149,6 @@ import {
   Form,
   FormActions,
   Grid,
-  I18nProvider,
   IconsProvider,
   Inline,
   Input,
@@ -196,21 +194,21 @@ import {
   defaultIcons,
   filterGroupToExpression,
   inputSizeConfig,
-  mergeRefs2 as mergeRefs,
+  mergeRefs,
   newGroup,
   newRule,
   resolveLocale,
   useComponentSize,
   useCopyToClipboard,
   useIcons,
-  useLocale,
   useLocaleConfig
-} from "../chunk/IKNH2HXI.jsx";
+} from "../chunk/EAFF968DBC5875F6.jsx";
 import {
   cn
-} from "../chunk/45MX2UXX.jsx";
+} from "../chunk/F53127824ECD50F7.jsx";
 
 // src/utilities/i18n.tsx
+import { I18nProvider, useLocale } from "@kobalte/core/i18n";
 function AppI18nProvider(props) {
   return <I18nProvider locale={props.locale}>
 			{props.children}
@@ -304,7 +302,7 @@ export {
   KEY,
   Kbd,
   KbdShortcut,
-  Tabs as KobalteTabs,
+  KobalteTabs,
   Link,
   Loading,
   LocaleProvider,
@@ -375,7 +373,7 @@ export {
   TableHeader,
   TablePanel,
   TableRow,
-  Tabs2 as Tabs,
+  Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,

@@ -1,78 +1,35 @@
 import {
   Pagination
-} from "./FEGIUHF5.jsx";
+} from "./17036CA4C4B32DE6.jsx";
 import {
   AlertDialog,
   Avatar,
   Button,
-  COLOR_INTL_TRANSLATIONS,
-  Dialog2 as Dialog,
+  Dialog,
   Input,
-  Polymorphic,
-  __export,
   avatarSizeClasses,
-  combineStyle,
-  mergeDefaultProps,
   neutralColorClass,
   normalizeHex,
-  parseColor,
   resolveLocale,
   shapeClasses,
   useIcons,
   useLocaleConfig
-} from "./IKNH2HXI.jsx";
+} from "./EAFF968DBC5875F6.jsx";
 import {
   cn
-} from "./45MX2UXX.jsx";
+} from "./F53127824ECD50F7.jsx";
 
 // src/components/data-display/ColorSwatch.tsx
-import { splitProps as splitProps2, createMemo } from "solid-js";
-
-// node_modules/@kobalte/core/dist/color-swatch/index.js
-import { createComponent, mergeProps } from "solid-js/web";
-import { createUniqueId, splitProps } from "solid-js";
-var COLOR_SWATCH_INTL_TRANSLATIONS = {
-  roleDescription: "Color Swatch",
-  transparent: "transparent"
-};
-function ColorSwatchRoot(props) {
-  const defaultId = `colorswatch-${createUniqueId()}`;
-  const mergedProps = mergeDefaultProps({
-    id: defaultId,
-    translations: COLOR_SWATCH_INTL_TRANSLATIONS
-  }, props);
-  const [local, others] = splitProps(mergedProps, ["style", "value", "colorName", "aria-label", "translations"]);
-  const ariaLabel = () => {
-    const colorName = local.colorName ?? (local.value.getChannelValue("alpha") === 0 ? local.translations.transparent : local.value.getColorName(COLOR_INTL_TRANSLATIONS));
-    return [colorName, local["aria-label"]].filter(Boolean).join(", ");
-  };
-  return createComponent(Polymorphic, mergeProps({
-    as: "div",
-    role: "img",
-    get ["aria-roledescription"]() {
-      return local.translations.roleDescription;
-    },
-    get ["aria-label"]() {
-      return ariaLabel();
-    },
-    get style() {
-      return combineStyle({
-        "background-color": local.value.toString("css"),
-        "forced-color-adjust": "none"
-      }, local.style);
-    }
-  }, others));
-}
-var ColorSwatch = ColorSwatchRoot;
-
-// src/components/data-display/ColorSwatch.tsx
+import { splitProps, createMemo } from "solid-js";
+import { ColorSwatch as KobalteColorSwatch } from "@kobalte/core/color-swatch";
+import { parseColor } from "@kobalte/core/colors";
 var variantClass = {
   rounded: "rounded-lg",
   circle: "rounded-full",
   square: "rounded-none"
 };
-function ColorSwatch2(props) {
-  const [local, a11y, rest] = splitProps2(props, ["value", "variant", "colorName", "class", "style"], ["aria-label"]);
+function ColorSwatch(props) {
+  const [local, a11y, rest] = splitProps(props, ["value", "variant", "colorName", "class", "style"], ["aria-label"]);
   const normalized = createMemo(() => normalizeHex(local.value ?? ""));
   const color = createMemo(() => {
     const hex = normalized();
@@ -85,7 +42,7 @@ function ColorSwatch2(props) {
     }
   });
   const shapeClass = createMemo(() => variantClass[local.variant ?? "rounded"]);
-  return <ColorSwatch
+  return <KobalteColorSwatch
     value={color()}
     colorName={local.colorName}
     aria-label={a11y["aria-label"] ?? local.colorName ?? normalized() ?? "Color swatch"}
@@ -100,14 +57,14 @@ function ColorSwatch2(props) {
 }
 
 // src/components/data-display/Persona.tsx
-import { splitProps as splitProps3, createMemo as createMemo2 } from "solid-js";
+import { splitProps as splitProps2, createMemo as createMemo2 } from "solid-js";
 var sizeStyles = {
   sm: { gap: "gap-2", name: "text-sm", secondary: "text-xs" },
   md: { gap: "gap-3", name: "text-sm", secondary: "text-sm" },
   lg: { gap: "gap-4", name: "text-base", secondary: "text-sm" }
 };
 function Persona(props) {
-  const [local, others] = splitProps3(props, [
+  const [local, others] = splitProps2(props, [
     "name",
     "imageUrl",
     "secondary",
@@ -148,7 +105,7 @@ function Persona(props) {
 }
 
 // src/components/data-display/Badge.tsx
-import { splitProps as splitProps4 } from "solid-js";
+import { splitProps as splitProps3 } from "solid-js";
 var variantClasses = {
   neutral: "bg-ink-400",
   primary: "bg-primary-500",
@@ -163,7 +120,7 @@ var sizeClasses = {
   lg: { dot: "size-4", pill: "h-6 min-w-6 px-1.5 text-sm", icon: "h-6 min-w-6 [&>svg]:size-4" }
 };
 function Badge(props) {
-  const [local, others] = splitProps4(props, ["variant", "size", "icon", "class", "children", "decorative"]);
+  const [local, others] = splitProps3(props, ["variant", "size", "icon", "class", "children", "decorative"]);
   const variant = () => local.variant ?? "neutral";
   const size = () => local.size ?? "md";
   const hasIcon = () => local.icon != null;
@@ -196,7 +153,7 @@ function Badge(props) {
 }
 
 // src/components/data-display/AvatarGroup.tsx
-import { For, createMemo as createMemo3, splitProps as splitProps5 } from "solid-js";
+import { For, createMemo as createMemo3, splitProps as splitProps4 } from "solid-js";
 var overlapClasses = {
   sm: "-space-x-1.5",
   md: "-space-x-2",
@@ -204,7 +161,7 @@ var overlapClasses = {
 };
 var STACK_RING = { offset: false };
 function AvatarGroup(props) {
-  const [local, others] = splitProps5(props, [
+  const [local, others] = splitProps4(props, [
     "avatars",
     "max",
     "size",
@@ -270,9 +227,9 @@ function AvatarGroup(props) {
 }
 
 // src/components/data-display/Carousel.tsx
-import { createSignal, createMemo as createMemo4, createEffect, on, onMount, onCleanup, splitProps as splitProps6, For as For2, Show } from "solid-js";
+import { createSignal, createMemo as createMemo4, createEffect, on, onMount, onCleanup, splitProps as splitProps5, For as For2, Show } from "solid-js";
 function Carousel(props) {
-  const [local, others] = splitProps6(props, [
+  const [local, others] = splitProps5(props, [
     "slides",
     "autoPlayInterval",
     "showDots",
@@ -458,9 +415,9 @@ function Carousel(props) {
 }
 
 // src/components/data-display/EmptyState.tsx
-import { Show as Show2, splitProps as splitProps7, createUniqueId as createUniqueId2 } from "solid-js";
+import { Show as Show2, splitProps as splitProps6, createUniqueId } from "solid-js";
 function EmptyState(props) {
-  const [local, rest] = splitProps7(props, [
+  const [local, rest] = splitProps6(props, [
     "title",
     "description",
     "icon",
@@ -468,7 +425,7 @@ function EmptyState(props) {
     "announce",
     "class"
   ]);
-  const uid = createUniqueId2();
+  const uid = createUniqueId();
   const titleId = `empty-title-${uid}`;
   const descId = `empty-desc-${uid}`;
   return <div
@@ -505,7 +462,7 @@ function EmptyState(props) {
 }
 
 // src/components/data-display/Tag.tsx
-import { splitProps as splitProps8, mergeProps as mergeProps2, Show as Show3, createMemo as createMemo5 } from "solid-js";
+import { splitProps as splitProps7, mergeProps, Show as Show3, createMemo as createMemo5 } from "solid-js";
 var tagVariants = {
   neutral: "bg-surface-raised text-ink-600 border-surface-border",
   primary: "bg-primary-50 text-primary-700 border-primary-100",
@@ -529,8 +486,8 @@ var tagSizes = {
   xl: "px-3.5 py-1.5 text-base"
 };
 function Tag(rawProps) {
-  const props = mergeProps2({ variant: "neutral", size: "md", visualStyle: "default" }, rawProps);
-  const [local, others] = splitProps8(props, ["variant", "size", "statusColor", "statusLabel", "color", "visualStyle", "style", "class", "children", "iconStart", "iconEnd"]);
+  const props = mergeProps({ variant: "neutral", size: "md", visualStyle: "default" }, rawProps);
+  const [local, others] = splitProps7(props, ["variant", "size", "statusColor", "statusLabel", "color", "visualStyle", "style", "class", "children", "iconStart", "iconEnd"]);
   const variant = () => local.variant;
   const size = () => local.size;
   const tagStyle = () => local.visualStyle;
@@ -574,7 +531,7 @@ function Tag(rawProps) {
 }
 
 // src/components/data-display/Kbd.tsx
-import { For as For3, Show as Show4, splitProps as splitProps9 } from "solid-js";
+import { For as For3, Show as Show4, splitProps as splitProps8 } from "solid-js";
 var KEY = {
   Cmd: "\u2318",
   Shift: "\u21E7",
@@ -604,7 +561,7 @@ var sizeClasses2 = {
   lg: "h-7 min-w-7 px-2 text-xs rounded-md"
 };
 function Kbd(props) {
-  const [local, others] = splitProps9(props, ["variant", "size", "class", "children"]);
+  const [local, others] = splitProps8(props, ["variant", "size", "class", "children"]);
   const variant = () => local.variant ?? "default";
   const size = () => local.size ?? "md";
   return <kbd
@@ -641,9 +598,9 @@ function KbdShortcut(props) {
 }
 
 // src/components/data-display/StatCard.tsx
-import { Show as Show5, splitProps as splitProps10, createMemo as createMemo6 } from "solid-js";
+import { Show as Show5, splitProps as splitProps9, createMemo as createMemo6 } from "solid-js";
 function StatCard(props) {
-  const [local, others] = splitProps10(props, [
+  const [local, others] = splitProps9(props, [
     "label",
     "subtitle",
     "icon",
@@ -786,7 +743,7 @@ function StatCard(props) {
 }
 
 // src/components/data-display/Timeline.tsx
-import { Show as Show6, For as For4, splitProps as splitProps11, createMemo as createMemo7 } from "solid-js";
+import { Show as Show6, For as For4, splitProps as splitProps10, createMemo as createMemo7 } from "solid-js";
 var statusDotClass = {
   completed: "bg-success-500 text-white",
   active: "bg-primary-500 text-white ring-4 ring-primary-500/20",
@@ -809,7 +766,7 @@ function DefaultDotIcon(props) {
   return null;
 }
 function Timeline(props) {
-  const [local, others] = splitProps11(props, [
+  const [local, others] = splitProps10(props, [
     "items",
     "variant",
     "connector",
@@ -936,9 +893,9 @@ function Timeline(props) {
 }
 
 // src/components/data-display/TreeView.tsx
-import { Show as Show7, For as For5, createSignal as createSignal2, splitProps as splitProps12 } from "solid-js";
+import { Show as Show7, For as For5, createSignal as createSignal2, splitProps as splitProps11 } from "solid-js";
 function TreeView(props) {
-  const [local, others] = splitProps12(props, [
+  const [local, others] = splitProps11(props, [
     "nodes",
     "selected",
     "onSelect",
@@ -1099,9 +1056,9 @@ function TreeView(props) {
 }
 
 // src/components/data-display/Video.tsx
-import { createSignal as createSignal3, Show as Show8, splitProps as splitProps13 } from "solid-js";
+import { createSignal as createSignal3, Show as Show8, splitProps as splitProps12 } from "solid-js";
 function Video(props) {
-  const [local, others] = splitProps13(props, [
+  const [local, others] = splitProps12(props, [
     "src",
     "poster",
     "controls",
@@ -1167,123 +1124,10 @@ function Video(props) {
 }
 
 // src/components/data-display/Image.tsx
-import { Show as Show10, splitProps as splitProps15, createSignal as createSignal5, onCleanup as onCleanup3, createEffect as createEffect3, createMemo as createMemo8, on as on3 } from "solid-js";
-
-// node_modules/@kobalte/core/dist/chunk/HWIPVJ7H.js
-import { createComponent as createComponent2, memo, mergeProps as mergeProps3 } from "solid-js/web";
-import { createContext, useContext, createSignal as createSignal4, createEffect as createEffect2, onCleanup as onCleanup2, Show as Show9, on as on2, splitProps as splitProps14 } from "solid-js";
-var image_exports = {};
-__export(image_exports, {
-  Fallback: () => ImageFallback,
-  Image: () => Image,
-  Img: () => ImageImg,
-  Root: () => ImageRoot,
-  useImageContext: () => useImageContext
-});
-var ImageContext = createContext();
-function useImageContext() {
-  const context = useContext(ImageContext);
-  if (context === void 0) {
-    throw new Error("[kobalte]: `useImageContext` must be used within an `Image.Root` component");
-  }
-  return context;
-}
-function ImageFallback(props) {
-  const context = useImageContext();
-  const [canRender, setCanRender] = createSignal4(context.fallbackDelay() === void 0);
-  createEffect2(() => {
-    const delayMs = context.fallbackDelay();
-    if (delayMs !== void 0) {
-      const timerId = window.setTimeout(() => setCanRender(true), delayMs);
-      onCleanup2(() => window.clearTimeout(timerId));
-    }
-  });
-  return createComponent2(Show9, {
-    get when() {
-      return memo(() => !!canRender())() && context.imageLoadingStatus() !== "loaded";
-    },
-    get children() {
-      return createComponent2(Polymorphic, mergeProps3({
-        as: "span"
-      }, props));
-    }
-  });
-}
-function ImageImg(props) {
-  const context = useImageContext();
-  const [loadingStatus, setLoadingStatus] = createSignal4("idle");
-  createEffect2(on2(() => props.src, (src) => {
-    if (!src) {
-      setLoadingStatus("error");
-      return;
-    }
-    let isMounted = true;
-    const image = new window.Image();
-    const updateStatus = (status) => () => {
-      if (!isMounted) {
-        return;
-      }
-      setLoadingStatus(status);
-    };
-    setLoadingStatus("loading");
-    if (props.crossOrigin !== void 0) {
-      image.crossOrigin = props.crossOrigin;
-    }
-    if (props.referrerPolicy !== void 0) {
-      image.referrerPolicy = props.referrerPolicy;
-    }
-    image.onload = updateStatus("loaded");
-    image.onerror = updateStatus("error");
-    image.src = src;
-    onCleanup2(() => {
-      isMounted = false;
-    });
-  }));
-  createEffect2(() => {
-    const imageLoadingStatus = loadingStatus();
-    if (imageLoadingStatus !== "idle") {
-      context.onImageLoadingStatusChange(imageLoadingStatus);
-    }
-  });
-  return createComponent2(Show9, {
-    get when() {
-      return loadingStatus() === "loaded";
-    },
-    get children() {
-      return createComponent2(Polymorphic, mergeProps3({
-        as: "img"
-      }, props));
-    }
-  });
-}
-function ImageRoot(props) {
-  const [local, others] = splitProps14(props, ["fallbackDelay", "onLoadingStatusChange"]);
-  const [imageLoadingStatus, setImageLoadingStatus] = createSignal4("idle");
-  const context = {
-    fallbackDelay: () => local.fallbackDelay,
-    imageLoadingStatus,
-    onImageLoadingStatusChange: (status) => {
-      setImageLoadingStatus(status);
-      local.onLoadingStatusChange?.(status);
-    }
-  };
-  return createComponent2(ImageContext.Provider, {
-    value: context,
-    get children() {
-      return createComponent2(Polymorphic, mergeProps3({
-        as: "span"
-      }, others));
-    }
-  });
-}
-var Image = Object.assign(ImageRoot, {
-  Fallback: ImageFallback,
-  Img: ImageImg
-});
-
-// src/components/data-display/Image.tsx
-function Image2(props) {
-  const [local, others] = splitProps15(props, [
+import { Show as Show9, splitProps as splitProps13, createSignal as createSignal4, onCleanup as onCleanup2, createEffect as createEffect2, createMemo as createMemo8, on as on2 } from "solid-js";
+import { Image as KobalteImage } from "@kobalte/core/image";
+function Image(props) {
+  const [local, others] = splitProps13(props, [
     "src",
     "alt",
     "fallbackSrc",
@@ -1304,12 +1148,12 @@ function Image2(props) {
     "onError",
     "class"
   ]);
-  const [showFallback, setShowFallback] = createSignal5(false);
-  const [imageLoaded, setImageLoaded] = createSignal5(false);
-  const [activeSrc, setActiveSrc] = createSignal5(local.src);
-  const [hasTriedFallback, setHasTriedFallback] = createSignal5(false);
+  const [showFallback, setShowFallback] = createSignal4(false);
+  const [imageLoaded, setImageLoaded] = createSignal4(false);
+  const [activeSrc, setActiveSrc] = createSignal4(local.src);
+  const [hasTriedFallback, setHasTriedFallback] = createSignal4(false);
   let fallbackTimeout;
-  createEffect3(on3(() => local.src, (newSrc) => {
+  createEffect2(on2(() => local.src, (newSrc) => {
     setActiveSrc(newSrc);
     setImageLoaded(false);
     setShowFallback(false);
@@ -1319,7 +1163,7 @@ function Image2(props) {
       fallbackTimeout = void 0;
     }
   }, { defer: true }));
-  onCleanup3(() => {
+  onCleanup2(() => {
     if (fallbackTimeout) {
       clearTimeout(fallbackTimeout);
     }
@@ -1429,16 +1273,16 @@ function Image2(props) {
 			{
     /* Independent skeleton overlay - shows during initial load and fallback retry */
   }
-			<Show10 when={local.showSkeleton && !imageLoaded() && !showFallback()}>
+			<Show9 when={local.showSkeleton && !imageLoaded() && !showFallback()}>
 				<div class={skeletonClass()} />
-			</Show10>
+			</Show9>
 			
-			<Show10 when={activeSrc()} keyed>
-			{(src) => <Image onLoadingStatusChange={(status) => {
+			<Show9 when={activeSrc()} keyed>
+			{(src) => <KobalteImage onLoadingStatusChange={(status) => {
     if (status === "loaded") handleLoad();
     else if (status === "error") handleError();
   }}>
-					<Image.Img
+					<KobalteImage.Img
     {...others}
     src={src}
     alt={local.alt}
@@ -1446,8 +1290,8 @@ function Image2(props) {
     class={imageClass()}
     style={imageStyle()}
   />
-					<Image.Fallback>
-					<Show10 when={showFallback()}>
+					<KobalteImage.Fallback>
+					<Show9 when={showFallback()}>
 						{local.fallback || <div class="flex items-center justify-center w-full h-full bg-surface-dim border border-surface-border">
 									<div class="text-center p-4">
 										<svg class="w-12 h-12 mx-auto mb-2 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -1456,36 +1300,36 @@ function Image2(props) {
 										<p class="text-sm text-ink-500">Failed to load image</p>
 									</div>
 								</div>}
-						</Show10>
-					</Image.Fallback>
-				</Image>}
-		</Show10>
-			<Show10 when={local.overlay && imageLoaded()}>
+						</Show9>
+					</KobalteImage.Fallback>
+				</KobalteImage>}
+		</Show9>
+			<Show9 when={local.overlay && imageLoaded()}>
 				<div class={overlayClass()}>
 					{local.overlay}
 				</div>
-			</Show10>
+			</Show9>
 		</div>;
 }
 
 // src/components/data-display/Board.tsx
-import { createContext as createContext2, createSignal as createSignal6, useContext as useContext2, splitProps as splitProps16, Show as Show11 } from "solid-js";
-var BoardContext = createContext2();
+import { createContext, createSignal as createSignal5, useContext, splitProps as splitProps14, Show as Show10 } from "solid-js";
+var BoardContext = createContext();
 function useBoardCtx() {
-  const ctx = useContext2(BoardContext);
+  const ctx = useContext(BoardContext);
   if (!ctx) throw new Error("Board.Column / Board.Card must be used inside <Board>");
   return ctx;
 }
-var ColumnContext = createContext2();
+var ColumnContext = createContext();
 function BoardRoot(props) {
-  const [local, rest] = splitProps16(props, ["onCardMove", "class", "children"]);
-  const [draggingCardId, setDraggingCardId] = createSignal6(null);
-  const [draggingFromColumnId, setDraggingFromColumnId] = createSignal6(null);
-  const [draggingCardHeight, setDraggingCardHeight] = createSignal6(60);
-  const [draggingAdjacent, setDraggingAdjacent] = createSignal6({ prev: null, next: null });
-  const [overColumnId, setOverColumnId] = createSignal6(null);
-  const [overCardId, setOverCardId] = createSignal6(null);
-  const [overCardPosition, setOverCardPosition] = createSignal6(null);
+  const [local, rest] = splitProps14(props, ["onCardMove", "class", "children"]);
+  const [draggingCardId, setDraggingCardId] = createSignal5(null);
+  const [draggingFromColumnId, setDraggingFromColumnId] = createSignal5(null);
+  const [draggingCardHeight, setDraggingCardHeight] = createSignal5(60);
+  const [draggingAdjacent, setDraggingAdjacent] = createSignal5({ prev: null, next: null });
+  const [overColumnId, setOverColumnId] = createSignal5(null);
+  const [overCardId, setOverCardId] = createSignal5(null);
+  const [overCardPosition, setOverCardPosition] = createSignal5(null);
   return <BoardContext.Provider value={{
     draggingCardId,
     draggingFromColumnId,
@@ -1512,7 +1356,7 @@ function BoardRoot(props) {
 		</BoardContext.Provider>;
 }
 function BoardColumn(props) {
-  const [local, rest] = splitProps16(props, ["id", "title", "count", "color", "class", "children"]);
+  const [local, rest] = splitProps14(props, ["id", "title", "count", "color", "class", "children"]);
   const ctx = useBoardCtx();
   const isOver = () => ctx.overColumnId() === local.id;
   const isDraggingFrom = () => ctx.draggingFromColumnId() === local.id;
@@ -1560,16 +1404,16 @@ function BoardColumn(props) {
   }
 				<div class="flex items-center justify-between border-b border-surface-border/60 px-4 py-3">
 					<div class="flex items-center gap-2">
-						<Show11 when={local.color}>
+						<Show10 when={local.color}>
 							<span class="h-2 w-2 shrink-0 rounded-full" style={{ background: local.color }} />
-						</Show11>
+						</Show10>
 						<span class="text-sm font-semibold text-ink-900">{local.title}</span>
 					</div>
-					<Show11 when={local.count !== void 0}>
+					<Show10 when={local.count !== void 0}>
 						<span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-surface-overlay px-1.5 text-xs font-medium text-ink-500">
 							{local.count}
 						</span>
-					</Show11>
+					</Show10>
 				</div>
 
 				{
@@ -1588,9 +1432,9 @@ function DropZone(props) {
   />;
 }
 function BoardCard(props) {
-  const [local, rest] = splitProps16(props, ["id", "disabled", "class", "children"]);
+  const [local, rest] = splitProps14(props, ["id", "disabled", "class", "children"]);
   const ctx = useBoardCtx();
-  const columnCtx = useContext2(ColumnContext);
+  const columnCtx = useContext(ColumnContext);
   const isDragging = () => ctx.draggingCardId() === local.id;
   const isOverBefore = () => ctx.overCardId() === local.id && ctx.overCardPosition() === "before" && !isDragging() && ctx.draggingAdjacent().next !== local.id;
   const isOverAfter = () => ctx.overCardId() === local.id && ctx.overCardPosition() === "after" && !isDragging() && ctx.draggingAdjacent().prev !== local.id;
@@ -1632,9 +1476,9 @@ function BoardCard(props) {
     ctx.setOverCardPosition(pos);
   };
   return <div class="flex flex-col" data-board-card={local.id}>
-			<Show11 when={isOverBefore()}>
+			<Show10 when={isOverBefore()}>
 				<DropZone height={ctx.draggingCardHeight()} />
-			</Show11>
+			</Show10>
 			<div
     draggable={!local.disabled}
     onDragStart={handleDragStart}
@@ -1650,9 +1494,9 @@ function BoardCard(props) {
   >
 				{local.children}
 			</div>
-			<Show11 when={isOverAfter()}>
+			<Show10 when={isOverAfter()}>
 				<DropZone height={ctx.draggingCardHeight()} />
-			</Show11>
+			</Show10>
 		</div>;
 }
 var Board = Object.assign(BoardRoot, {
@@ -1661,31 +1505,31 @@ var Board = Object.assign(BoardRoot, {
 });
 
 // src/components/data-display/DataTable.tsx
-import { Show as Show13, For as For6, createMemo as createMemo9, splitProps as splitProps18 } from "solid-js";
+import { Show as Show12, For as For6, createMemo as createMemo9, splitProps as splitProps16 } from "solid-js";
 
 // src/components/data-display/Table.tsx
-import { Show as Show12, splitProps as splitProps17, createContext as createContext3, useContext as useContext3 } from "solid-js";
-var TableContext = createContext3(false);
-var TableSectionContext = createContext3(void 0);
+import { Show as Show11, splitProps as splitProps15, createContext as createContext2, useContext as useContext2 } from "solid-js";
+var TableContext = createContext2(false);
+var TableSectionContext = createContext2(void 0);
 function Table(props) {
-  const [local, others] = splitProps17(props, ["class", "striped", "caption", "children"]);
+  const [local, others] = splitProps15(props, ["class", "striped", "caption", "children"]);
   const striped = () => local.striped === true;
   return <TableContext.Provider value={striped()}>
 			<table
     class={cn("w-full text-sm text-ink-900", local.class)}
     {...others}
   >
-				<Show12 when={local.caption != null}>
+				<Show11 when={local.caption != null}>
 					<caption class={typeof local.caption === "string" ? "sr-only" : void 0}>
 						{local.caption}
 					</caption>
-				</Show12>
+				</Show11>
 				{local.children}
 			</table>
 		</TableContext.Provider>;
 }
 function TableHeader(props) {
-  const [local, others] = splitProps17(props, ["class", "children"]);
+  const [local, others] = splitProps15(props, ["class", "children"]);
   return <thead
     class={cn(
       "sticky top-0 z-10 border-b border-surface-border bg-surface-overlay",
@@ -1697,7 +1541,7 @@ function TableHeader(props) {
 		</thead>;
 }
 function TableBody(props) {
-  const [local, others] = splitProps17(props, ["class", "children"]);
+  const [local, others] = splitProps15(props, ["class", "children"]);
   return <tbody
     class={cn(
       "divide-y divide-surface-border bg-surface-raised",
@@ -1709,7 +1553,7 @@ function TableBody(props) {
 		</tbody>;
 }
 function TableFooter(props) {
-  const [local, others] = splitProps17(props, ["class", "children"]);
+  const [local, others] = splitProps15(props, ["class", "children"]);
   return <tfoot
     class={cn(
       "border-t border-surface-border bg-surface-base",
@@ -1721,9 +1565,9 @@ function TableFooter(props) {
 		</tfoot>;
 }
 function TableRow(props) {
-  const [local, others] = splitProps17(props, ["class", "hover", "stripe"]);
-  const striped = useContext3(TableContext) ?? false;
-  const section = useContext3(TableSectionContext);
+  const [local, others] = splitProps15(props, ["class", "hover", "stripe"]);
+  const striped = useContext2(TableContext) ?? false;
+  const section = useContext2(TableSectionContext);
   const inBody = section === "body";
   const allowHover = () => local.hover !== false && inBody;
   const stripeClass = () => {
@@ -1742,7 +1586,7 @@ function TableRow(props) {
   />;
 }
 function TableHead(props) {
-  const [local, others] = splitProps17(props, ["class", "scope"]);
+  const [local, others] = splitProps15(props, ["class", "scope"]);
   return <th
     scope={local.scope ?? "col"}
     class={cn(
@@ -1753,7 +1597,7 @@ function TableHead(props) {
   />;
 }
 function TableCell(props) {
-  const [local, others] = splitProps17(props, ["class"]);
+  const [local, others] = splitProps15(props, ["class"]);
   return <td class={cn("px-4 py-3 align-middle text-sm text-ink-900", local.class)} {...others} />;
 }
 
@@ -1766,7 +1610,7 @@ function defaultGroupOrder(a, b) {
   return a.localeCompare(b, void 0, { sensitivity: "base" });
 }
 function DataTable(props) {
-  const [local, others] = splitProps18(props, [
+  const [local, others] = splitProps16(props, [
     "description",
     "search",
     "toolbarContent",
@@ -1818,7 +1662,7 @@ function DataTable(props) {
     return keys.map((key) => ({ key, items: map.get(key) }));
   });
   function renderEmptyRow() {
-    return <Show13 when={!local.addRow?.showAddForm}>
+    return <Show12 when={!local.addRow?.showAddForm}>
 				<TableRow hover={false}>
 					<TableCell colSpan={colSpan()} class="p-0 align-top">
 						{local.emptyState ? <EmptyState
@@ -1831,7 +1675,7 @@ function DataTable(props) {
 							</div>}
 					</TableCell>
 				</TableRow>
-			</Show13>;
+			</Show12>;
   }
   function renderItem(item, stripe) {
     const overridden = local.renderRowOverride?.(item);
@@ -1844,30 +1688,30 @@ function DataTable(props) {
 			</TableRow>;
   }
   function FlatRows() {
-    return <Show13 when={local.items.length > 0} fallback={renderEmptyRow()}>
+    return <Show12 when={local.items.length > 0} fallback={renderEmptyRow()}>
 				<For6 each={local.items}>{(item) => renderItem(item)}</For6>
-			</Show13>;
+			</Show12>;
   }
   return <div {...others} class={cn("space-y-4", local.class)}>
 			{local.description}
-			<Show13 when={hasToolbar()}>
+			<Show12 when={hasToolbar()}>
 				<div class="flex flex-wrap items-center gap-2">
-					<Show13 when={local.search}>
+					<Show12 when={local.search}>
 						{(search) => <div class="min-w-[200px] flex-1">
 								<Input bare {...search()} />
 							</div>}
-					</Show13>
-					<Show13 when={local.toolbarContent}>
+					</Show12>
+					<Show12 when={local.toolbarContent}>
 						{local.toolbarContent}
-					</Show13>
-					<Show13 when={local.toolbarActions}>
+					</Show12>
+					<Show12 when={local.toolbarActions}>
 						<div class="flex items-center gap-2 shrink-0">
 							{local.toolbarActions}
 						</div>
-					</Show13>
-					<Show13 when={local.addRow || local.primaryButton || local.secondaryButton}>
+					</Show12>
+					<Show12 when={local.addRow || local.primaryButton || local.secondaryButton}>
 						<div class="ml-auto flex items-center gap-2 shrink-0">
-							<Show13 when={local.addRow}>
+							<Show12 when={local.addRow}>
 								{(addRow) => <Button
     type="button"
     variant="primary"
@@ -1877,8 +1721,8 @@ function DataTable(props) {
     startIcon={icons.plus({ width: 16, height: 16, "aria-hidden": "true" })}
     onClick={() => addRow().onToggleAddForm()}
   />}
-							</Show13>
-							<Show13 when={!local.addRow && local.primaryButton}>
+							</Show12>
+							<Show12 when={!local.addRow && local.primaryButton}>
 								{(btn) => <Button
     type="button"
     variant="primary"
@@ -1888,8 +1732,8 @@ function DataTable(props) {
     startIcon={btn().startIcon}
     onClick={() => btn().onClick()}
   />}
-							</Show13>
-							<Show13 when={local.secondaryButton}>
+							</Show12>
+							<Show12 when={local.secondaryButton}>
 								{(btn) => <Button
     type="button"
     variant="outlined"
@@ -1899,28 +1743,28 @@ function DataTable(props) {
     startIcon={btn().startIcon}
     onClick={() => btn().onClick()}
   />}
-							</Show13>
+							</Show12>
 						</div>
-					</Show13>
+					</Show12>
 				</div>
-			</Show13>
+			</Show12>
 
-			<Show13 when={local.error}>
+			<Show12 when={local.error}>
 				<p class="text-sm text-danger-600">
 					{local.error instanceof Error ? local.error.message : zh() ? "\u52A0\u8F7D\u5931\u8D25" : "Failed to load"}
 				</p>
-			</Show13>
-			<Show13 when={local.loading}>
+			</Show12>
+			<Show12 when={local.loading}>
 				<div role="status" aria-live="polite" class="sr-only">{zh() ? "\u52A0\u8F7D\u4E2D" : "Loading"}</div>
-			</Show13>
+			</Show12>
 			<div class={cn("overflow-x-auto", !local.bare && TABLE_CONTAINER_CLASS)}>
 				<Table class="min-w-full" striped={local.striped} caption={local.caption}>
-					<Show13 when={!local.hideHeader}>
+					<Show12 when={!local.hideHeader}>
 						<TableHeader>
 							<TableRow>
 								<For6 each={local.columns}>
 									{(col) => <TableHead class={col.headClass}>
-											<Show13 when={col.sortable && local.sort} fallback={col.header}>
+											<Show12 when={col.sortable && local.sort} fallback={col.header}>
 												{(sort) => {
     const isActive = () => sort().column === col.id;
     const handleSort = () => {
@@ -1937,13 +1781,13 @@ function DataTable(props) {
       onClick={handleSort}
     >
 															{col.header}
-															<Show13
+															<Show12
       when={isActive()}
       fallback={<svg class="h-3.5 w-3.5 text-ink-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 																		<path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" />
 																	</svg>}
     >
-																<Show13
+																<Show12
       when={sort().direction === "asc"}
       fallback={<svg class="h-3.5 w-3.5 text-primary-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 																			<path d="m7 15 5 5 5-5" />
@@ -1952,18 +1796,18 @@ function DataTable(props) {
 																	<svg class="h-3.5 w-3.5 text-primary-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 																		<path d="m7 9 5-5 5 5" />
 																	</svg>
-																</Show13>
-															</Show13>
+																</Show12>
+															</Show12>
 														</button>;
   }}
-											</Show13>
+											</Show12>
 										</TableHead>}
 								</For6>
 							</TableRow>
 						</TableHeader>
-					</Show13>
+					</Show12>
 					<TableBody aria-busy={local.loading ? "true" : void 0}>
-						<Show13
+						<Show12
     when={!local.loading}
     fallback={<For6 each={skeletonRowCount()}>
 									{() => <TableRow hover={false}>
@@ -1975,13 +1819,13 @@ function DataTable(props) {
 										</TableRow>}
 								</For6>}
   >
-							<Show13 when={local.addRow?.showAddForm}>
+							<Show12 when={local.addRow?.showAddForm}>
 								<TableRow class="bg-primary-50/50" hover={false}>
 									{local.addRow.renderAddCells()}
 								</TableRow>
-							</Show13>
-							<Show13 when={groupedRows()} fallback={<FlatRows />}>
-								{(groups) => <Show13 when={groups().length > 0} fallback={renderEmptyRow()}>
+							</Show12>
+							<Show12 when={groupedRows()} fallback={<FlatRows />}>
+								{(groups) => <Show12 when={groups().length > 0} fallback={renderEmptyRow()}>
 										<For6 each={groups()}>
 											{({ key, items: groupItems }) => [
     <TableRow class="bg-surface-dim font-medium text-ink-700" hover={false} stripe={false}>
@@ -1992,19 +1836,19 @@ function DataTable(props) {
     ...groupItems.map((item, i) => renderItem(item, local.striped ? i % 2 === 1 : void 0))
   ]}
 										</For6>
-									</Show13>}
-							</Show13>
-							<Show13 when={local.addRow?.addError && local.addRow?.showAddForm}>
+									</Show12>}
+							</Show12>
+							<Show12 when={local.addRow?.addError && local.addRow?.showAddForm}>
 								<TableRow hover={false}>
 									<TableCell colSpan={colSpan()} class="bg-danger-50/80 text-sm text-danger-600">
 										{local.addRow.addError}
 									</TableCell>
 								</TableRow>
-							</Show13>
-						</Show13>
+							</Show12>
+						</Show12>
 					</TableBody>
 				</Table>
-				<Show13 when={local.loadMore?.hasMore}>
+				<Show12 when={local.loadMore?.hasMore}>
 					<div class="flex justify-center border-t border-surface-border bg-surface-raised px-6 py-4">
 						<Button
     type="button"
@@ -2016,16 +1860,16 @@ function DataTable(props) {
     onClick={() => local.loadMore.onLoadMore()}
   />
 					</div>
-				</Show13>
-				<Show13 when={local.pagination}>
+				</Show12>
+				<Show12 when={local.pagination}>
 					{(pagination) => <Pagination
     {...pagination()}
     class="border-t border-surface-border bg-surface-raised px-6 py-3"
   />}
-				</Show13>
+				</Show12>
 			</div>
 
-			<Show13 when={local.editModal}>
+			<Show12 when={local.editModal}>
 				{(modal) => <Dialog
     open={modal().open}
     onClose={modal().onClose}
@@ -2048,13 +1892,13 @@ function DataTable(props) {
 							</div>}
   >
 						<div class="space-y-4">{modal().children}</div>
-						<Show13 when={modal().editError}>
+						<Show12 when={modal().editError}>
 							<p class="mt-3 text-sm text-danger-600">{modal().editError}</p>
-						</Show13>
+						</Show12>
 					</Dialog>}
-			</Show13>
+			</Show12>
 
-			<Show13 when={local.deleteDialog}>
+			<Show12 when={local.deleteDialog}>
 				{(dialog) => <AlertDialog
     open={dialog().open}
     onOpenChange={(open) => !open && dialog().onClose()}
@@ -2064,12 +1908,12 @@ function DataTable(props) {
     destructive
     onConfirm={dialog().onConfirm}
   />}
-			</Show13>
+			</Show12>
 		</div>;
 }
 
 export {
-  ColorSwatch2 as ColorSwatch,
+  ColorSwatch,
   Persona,
   Badge,
   AvatarGroup,
@@ -2083,7 +1927,7 @@ export {
   Timeline,
   TreeView,
   Video,
-  Image2 as Image,
+  Image,
   Board,
   Table,
   TableHeader,

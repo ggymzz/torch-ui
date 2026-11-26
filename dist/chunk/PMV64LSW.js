@@ -1,225 +1,19 @@
-import { LinkRoot } from './I4WOG4Z7.js';
-import { __export, MenuSubTrigger, MenuSubContent, MenuSub, SeparatorRoot, MenuRadioItem, MenuRadioGroup, MenuPortal, MenuItemLabel, MenuItemIndicator, MenuItemDescription, MenuItem, MenuIcon, MenuGroupLabel, MenuGroup, MenuCheckboxItem, PopperArrow, useMenuRootContext, MenuContent, useLocale, mergeDefaultProps, createDisclosureState, MenuRoot, useMenuContext, Polymorphic, combineStyle, mergeRefs, Popper, DismissableLayer, index_default, createGlobalListeners, callHandler, contains, isPointInPolygon, getEventPoint, useIcons, useLocaleConfig, Dialog, resolveLocale } from './XL6HKB6V.js';
-import { cn } from './BP5LULVE.js';
-import { createComponent, mergeProps, Portal, delegateEvents, isServer, effect, className, insert, memo, template, use, setAttribute } from 'solid-js/web';
-import { splitProps, createContext, createUniqueId, createSignal, onCleanup, useContext, Show, createEffect, createMemo, on, onMount, For, Index } from 'solid-js';
+import { useIcons, useLocaleConfig, resolveLocale } from './AVYZWJ74.js';
+import { cn } from './CZPH5U6S.js';
+import { delegateEvents, createComponent, mergeProps, effect, className, insert, memo, template, use, setAttribute } from 'solid-js/web';
+import { splitProps, createSignal, createEffect, on, onMount, onCleanup, Show, For, Index } from 'solid-js';
+import { ContextMenu as ContextMenu$1 } from '@kobalte/core/context-menu';
+import { HoverCard as HoverCard$1 } from '@kobalte/core/hover-card';
+import { Dialog } from '@kobalte/core/dialog';
 
-var context_menu_exports = {};
-__export(context_menu_exports, {
-  Arrow: () => PopperArrow,
-  CheckboxItem: () => MenuCheckboxItem,
-  Content: () => ContextMenuContent,
-  ContextMenu: () => ContextMenu,
-  Group: () => MenuGroup,
-  GroupLabel: () => MenuGroupLabel,
-  Icon: () => MenuIcon,
-  Item: () => MenuItem,
-  ItemDescription: () => MenuItemDescription,
-  ItemIndicator: () => MenuItemIndicator,
-  ItemLabel: () => MenuItemLabel,
-  Portal: () => MenuPortal,
-  RadioGroup: () => MenuRadioGroup,
-  RadioItem: () => MenuRadioItem,
-  Root: () => ContextMenuRoot,
-  Separator: () => SeparatorRoot,
-  Sub: () => MenuSub,
-  SubContent: () => MenuSubContent,
-  SubTrigger: () => MenuSubTrigger,
-  Trigger: () => ContextMenuTrigger,
-  useContextMenuContext: () => useContextMenuContext
-});
+var _KbContent = ContextMenu$1.Content;
+var _KbItem = ContextMenu$1.Item;
+var _KbSeparator = ContextMenu$1.Separator;
+var ContextMenuRoot = ContextMenu$1;
+var ContextMenuTrigger = ContextMenu$1.Trigger;
 function ContextMenuContent(props) {
-  const rootContext = useMenuRootContext();
-  const [local, others] = splitProps(props, ["onCloseAutoFocus", "onInteractOutside"]);
-  let hasInteractedOutside = false;
-  const onCloseAutoFocus = (e) => {
-    local.onCloseAutoFocus?.(e);
-    if (!e.defaultPrevented && hasInteractedOutside) {
-      e.preventDefault();
-    }
-    hasInteractedOutside = false;
-  };
-  const onInteractOutside = (e) => {
-    local.onInteractOutside?.(e);
-    if (!e.defaultPrevented && !rootContext.isModal()) {
-      hasInteractedOutside = true;
-    }
-  };
-  return createComponent(MenuContent, mergeProps({
-    onCloseAutoFocus,
-    onInteractOutside
-  }, others));
-}
-var ContextMenuContext = createContext();
-function useOptionalContextMenuContext() {
-  return useContext(ContextMenuContext);
-}
-function useContextMenuContext() {
-  const context = useOptionalContextMenuContext();
-  if (context === void 0) {
-    throw new Error("[kobalte]: `useContextMenuContext` must be used within a `ContextMenu` component");
-  }
-  return context;
-}
-function ContextMenuRoot(props) {
-  const defaultId = `contextmenu-${createUniqueId()}`;
-  const {
-    direction
-  } = useLocale();
-  const mergedProps = mergeDefaultProps({
-    id: defaultId,
-    placement: direction() === "rtl" ? "left-start" : "right-start",
-    gutter: 2,
-    shift: 2
-  }, props);
-  const [local, others] = splitProps(mergedProps, ["onOpenChange"]);
-  const [anchorRect, setAnchorRect] = createSignal({
-    x: 0,
-    y: 0
-  });
-  const disclosureState = createDisclosureState({
-    defaultOpen: false,
-    onOpenChange: (isOpen) => local.onOpenChange?.(isOpen)
-  });
-  const context = {
-    setAnchorRect
-  };
-  return createComponent(ContextMenuContext.Provider, {
-    value: context,
-    get children() {
-      return createComponent(MenuRoot, mergeProps({
-        get open() {
-          return disclosureState.isOpen();
-        },
-        get onOpenChange() {
-          return disclosureState.setIsOpen;
-        },
-        getAnchorRect: anchorRect
-      }, others));
-    }
-  });
-}
-function ContextMenuTrigger(props) {
-  const rootContext = useMenuRootContext();
-  const menuContext = useMenuContext();
-  const context = useContextMenuContext();
-  const mergedProps = mergeDefaultProps({
-    id: rootContext.generateId("trigger")
-  }, props);
-  const [local, others] = splitProps(mergedProps, ["ref", "style", "disabled", "onContextMenu", "onPointerDown", "onPointerMove", "onPointerCancel", "onPointerUp"]);
-  let longPressTimoutId = 0;
-  const clearLongPressTimeout = () => {
-    if (isServer) {
-      return;
-    }
-    window.clearTimeout(longPressTimoutId);
-  };
-  onCleanup(() => {
-    clearLongPressTimeout();
-  });
-  const onContextMenu = (e) => {
-    callHandler(e, local.onContextMenu);
-    if (local.disabled) {
-      return;
-    }
-    if (e.defaultPrevented) {
-      return;
-    }
-    clearLongPressTimeout();
-    e.preventDefault();
-    e.stopPropagation();
-    context.setAnchorRect({
-      x: e.clientX,
-      y: e.clientY
-    });
-    if (menuContext.isOpen()) {
-      menuContext.focusContent();
-    } else {
-      menuContext.open(true);
-    }
-  };
-  const isTouchOrPen = (e) => e.pointerType === "touch" || e.pointerType === "pen";
-  const onPointerDown = (e) => {
-    callHandler(e, local.onPointerDown);
-    if (!local.disabled && isTouchOrPen(e)) {
-      clearLongPressTimeout();
-      context.setAnchorRect({
-        x: e.clientX,
-        y: e.clientY
-      });
-      longPressTimoutId = window.setTimeout(() => menuContext.open(false), 700);
-    }
-  };
-  const onPointerMove = (e) => {
-    callHandler(e, local.onPointerMove);
-    if (!local.disabled && isTouchOrPen(e)) {
-      clearLongPressTimeout();
-    }
-  };
-  const onPointerCancel = (e) => {
-    callHandler(e, local.onPointerCancel);
-    if (!local.disabled && isTouchOrPen(e)) {
-      clearLongPressTimeout();
-    }
-  };
-  const onPointerUp = (e) => {
-    callHandler(e, local.onPointerUp);
-    if (!local.disabled && isTouchOrPen(e)) {
-      clearLongPressTimeout();
-    }
-  };
-  return createComponent(Polymorphic, mergeProps({
-    as: "div",
-    ref(r$) {
-      const _ref$ = mergeRefs(menuContext.setTriggerRef, local.ref);
-      typeof _ref$ === "function" && _ref$(r$);
-    },
-    get style() {
-      return combineStyle({
-        // prevent iOS context menu from appearing
-        "-webkit-touch-callout": "none"
-      }, local.style);
-    },
-    get ["data-disabled"]() {
-      return local.disabled ? "" : void 0;
-    },
-    onContextMenu,
-    onPointerDown,
-    onPointerMove,
-    onPointerCancel,
-    onPointerUp
-  }, () => menuContext.dataset(), others));
-}
-var ContextMenu = Object.assign(ContextMenuRoot, {
-  Arrow: PopperArrow,
-  CheckboxItem: MenuCheckboxItem,
-  Content: ContextMenuContent,
-  Group: MenuGroup,
-  GroupLabel: MenuGroupLabel,
-  Icon: MenuIcon,
-  Item: MenuItem,
-  ItemDescription: MenuItemDescription,
-  ItemIndicator: MenuItemIndicator,
-  ItemLabel: MenuItemLabel,
-  Portal: MenuPortal,
-  RadioGroup: MenuRadioGroup,
-  RadioItem: MenuRadioItem,
-  Separator: SeparatorRoot,
-  Sub: MenuSub,
-  SubContent: MenuSubContent,
-  SubTrigger: MenuSubTrigger,
-  Trigger: ContextMenuTrigger
-});
-
-// src/components/overlays/ContextMenu.tsx
-var _KbContent = ContextMenu.Content;
-var _KbItem = ContextMenu.Item;
-var _KbSeparator = ContextMenu.Separator;
-var ContextMenuRoot2 = ContextMenu;
-var ContextMenuTrigger2 = ContextMenu.Trigger;
-function ContextMenuContent2(props) {
   const [local, others] = splitProps(props, ["class", "children"]);
-  return createComponent(ContextMenu.Portal, {
+  return createComponent(ContextMenu$1.Portal, {
     get children() {
       return createComponent(_KbContent, mergeProps({
         get ["class"]() {
@@ -253,309 +47,14 @@ function ContextMenuSeparator(props) {
     }
   }, others));
 }
-var ContextMenu2 = Object.assign(ContextMenuRoot2, {
-  Trigger: ContextMenuTrigger2,
-  Content: ContextMenuContent2,
+var ContextMenu = Object.assign(ContextMenuRoot, {
+  Trigger: ContextMenuTrigger,
+  Content: ContextMenuContent,
   Item: ContextMenuItem,
   Separator: ContextMenuSeparator
 });
-var hover_card_exports = {};
-__export(hover_card_exports, {
-  Arrow: () => PopperArrow,
-  Content: () => HoverCardContent,
-  HoverCard: () => HoverCard,
-  Portal: () => HoverCardPortal,
-  Root: () => HoverCardRoot,
-  Trigger: () => HoverCardTrigger,
-  useHoverCardContext: () => useHoverCardContext
-});
-var HoverCardContext = createContext();
-function useHoverCardContext() {
-  const context = useContext(HoverCardContext);
-  if (context === void 0) {
-    throw new Error("[kobalte]: `useHoverCardContext` must be used within a `HoverCard` component");
-  }
-  return context;
-}
-function HoverCardContent(props) {
-  const context = useHoverCardContext();
-  const [local, others] = splitProps(props, ["ref", "style"]);
-  return createComponent(Show, {
-    get when() {
-      return context.contentPresent();
-    },
-    get children() {
-      return createComponent(Popper.Positioner, {
-        get children() {
-          return createComponent(DismissableLayer, mergeProps({
-            ref(r$) {
-              const _ref$ = mergeRefs((el) => {
-                context.setContentRef(el);
-              }, local.ref);
-              typeof _ref$ === "function" && _ref$(r$);
-            },
-            disableOutsidePointerEvents: false,
-            get style() {
-              return combineStyle({
-                "--kb-hovercard-content-transform-origin": "var(--kb-popper-content-transform-origin)",
-                position: "relative"
-              }, local.style);
-            },
-            onFocusOutside: (e) => e.preventDefault(),
-            get onDismiss() {
-              return context.close;
-            }
-          }, () => context.dataset(), others));
-        }
-      });
-    }
-  });
-}
-function HoverCardPortal(props) {
-  const context = useHoverCardContext();
-  return createComponent(Show, {
-    get when() {
-      return context.contentPresent();
-    },
-    get children() {
-      return createComponent(Portal, props);
-    }
-  });
-}
-function getHoverCardSafeArea(placement, anchorEl, floatingEl) {
-  const basePlacement = placement.split("-")[0];
-  const anchorRect = anchorEl.getBoundingClientRect();
-  const floatingRect = floatingEl.getBoundingClientRect();
-  const polygon = [];
-  const anchorCenterX = anchorRect.left + anchorRect.width / 2;
-  const anchorCenterY = anchorRect.top + anchorRect.height / 2;
-  switch (basePlacement) {
-    case "top":
-      polygon.push([anchorRect.left, anchorCenterY]);
-      polygon.push([floatingRect.left, floatingRect.bottom]);
-      polygon.push([floatingRect.left, floatingRect.top]);
-      polygon.push([floatingRect.right, floatingRect.top]);
-      polygon.push([floatingRect.right, floatingRect.bottom]);
-      polygon.push([anchorRect.right, anchorCenterY]);
-      break;
-    case "right":
-      polygon.push([anchorCenterX, anchorRect.top]);
-      polygon.push([floatingRect.left, floatingRect.top]);
-      polygon.push([floatingRect.right, floatingRect.top]);
-      polygon.push([floatingRect.right, floatingRect.bottom]);
-      polygon.push([floatingRect.left, floatingRect.bottom]);
-      polygon.push([anchorCenterX, anchorRect.bottom]);
-      break;
-    case "bottom":
-      polygon.push([anchorRect.left, anchorCenterY]);
-      polygon.push([floatingRect.left, floatingRect.top]);
-      polygon.push([floatingRect.left, floatingRect.bottom]);
-      polygon.push([floatingRect.right, floatingRect.bottom]);
-      polygon.push([floatingRect.right, floatingRect.top]);
-      polygon.push([anchorRect.right, anchorCenterY]);
-      break;
-    case "left":
-      polygon.push([anchorCenterX, anchorRect.top]);
-      polygon.push([floatingRect.right, floatingRect.top]);
-      polygon.push([floatingRect.left, floatingRect.top]);
-      polygon.push([floatingRect.left, floatingRect.bottom]);
-      polygon.push([floatingRect.right, floatingRect.bottom]);
-      polygon.push([anchorCenterX, anchorRect.bottom]);
-      break;
-  }
-  return polygon;
-}
-function HoverCardRoot(props) {
-  const defaultId = `hovercard-${createUniqueId()}`;
-  const mergedProps = mergeDefaultProps({
-    id: defaultId,
-    openDelay: 700,
-    closeDelay: 300
-  }, props);
-  const [local, others] = splitProps(mergedProps, ["id", "open", "defaultOpen", "onOpenChange", "openDelay", "closeDelay", "ignoreSafeArea", "forceMount"]);
-  let openTimeoutId;
-  let closeTimeoutId;
-  const [triggerRef, setTriggerRef] = createSignal();
-  const [contentRef, setContentRef] = createSignal();
-  const [currentPlacement, setCurrentPlacement] = createSignal(others.placement);
-  const disclosureState = createDisclosureState({
-    open: () => local.open,
-    defaultOpen: () => local.defaultOpen,
-    onOpenChange: (isOpen) => local.onOpenChange?.(isOpen)
-  });
-  const {
-    present: contentPresent
-  } = index_default({
-    show: () => local.forceMount || disclosureState.isOpen(),
-    element: () => contentRef() ?? null
-  });
-  const {
-    addGlobalListener,
-    removeGlobalListener
-  } = createGlobalListeners();
-  const openWithDelay = () => {
-    if (isServer) {
-      return;
-    }
-    openTimeoutId = window.setTimeout(() => {
-      openTimeoutId = void 0;
-      disclosureState.open();
-    }, local.openDelay);
-  };
-  const closeWithDelay = () => {
-    if (isServer) {
-      return;
-    }
-    closeTimeoutId = window.setTimeout(() => {
-      closeTimeoutId = void 0;
-      disclosureState.close();
-    }, local.closeDelay);
-  };
-  const cancelOpening = () => {
-    if (isServer) {
-      return;
-    }
-    window.clearTimeout(openTimeoutId);
-    openTimeoutId = void 0;
-  };
-  const cancelClosing = () => {
-    if (isServer) {
-      return;
-    }
-    window.clearTimeout(closeTimeoutId);
-    closeTimeoutId = void 0;
-  };
-  const isTargetOnHoverCard = (target) => {
-    return contains(triggerRef(), target) || contains(contentRef(), target);
-  };
-  const getPolygonSafeArea = (placement) => {
-    const triggerEl = triggerRef();
-    const contentEl = contentRef();
-    if (!triggerEl || !contentEl) {
-      return;
-    }
-    return getHoverCardSafeArea(placement, triggerEl, contentEl);
-  };
-  const onHoverOutside = (event) => {
-    const target = event.target;
-    if (isTargetOnHoverCard(target)) {
-      cancelClosing();
-      return;
-    }
-    if (!local.ignoreSafeArea) {
-      const polygon = getPolygonSafeArea(currentPlacement());
-      if (polygon && isPointInPolygon(getEventPoint(event), polygon)) {
-        cancelClosing();
-        return;
-      }
-    }
-    if (closeTimeoutId) {
-      return;
-    }
-    closeWithDelay();
-  };
-  createEffect(() => {
-    if (!disclosureState.isOpen()) {
-      return;
-    }
-    addGlobalListener(document, "pointermove", onHoverOutside, true);
-    onCleanup(() => {
-      removeGlobalListener(document, "pointermove", onHoverOutside, true);
-    });
-  });
-  onCleanup(() => {
-    cancelOpening();
-    cancelClosing();
-  });
-  const dataset = createMemo(() => ({
-    "data-expanded": disclosureState.isOpen() ? "" : void 0,
-    "data-closed": !disclosureState.isOpen() ? "" : void 0
-  }));
-  const context = {
-    dataset,
-    isOpen: disclosureState.isOpen,
-    contentPresent,
-    openWithDelay,
-    closeWithDelay,
-    cancelOpening,
-    cancelClosing,
-    close: disclosureState.close,
-    isTargetOnHoverCard,
-    setTriggerRef,
-    setContentRef
-  };
-  return createComponent(HoverCardContext.Provider, {
-    value: context,
-    get children() {
-      return createComponent(Popper, mergeProps({
-        anchorRef: triggerRef,
-        contentRef,
-        onCurrentPlacementChange: setCurrentPlacement
-      }, others));
-    }
-  });
-}
-function HoverCardTrigger(props) {
-  const context = useHoverCardContext();
-  const [local, others] = splitProps(props, ["ref", "onPointerEnter", "onPointerLeave", "onFocus", "onBlur"]);
-  const onPointerEnter = (e) => {
-    callHandler(e, local.onPointerEnter);
-    if (e.pointerType === "touch" || others.disabled || e.defaultPrevented) {
-      return;
-    }
-    context.cancelClosing();
-    if (!context.isOpen()) {
-      context.openWithDelay();
-    }
-  };
-  const onPointerLeave = (e) => {
-    callHandler(e, local.onPointerLeave);
-    if (e.pointerType === "touch") {
-      return;
-    }
-    context.cancelOpening();
-  };
-  const onFocus = (e) => {
-    callHandler(e, local.onFocus);
-    if (others.disabled || e.defaultPrevented) {
-      return;
-    }
-    context.cancelClosing();
-    if (!context.isOpen()) {
-      context.openWithDelay();
-    }
-  };
-  const onBlur = (e) => {
-    callHandler(e, local.onBlur);
-    context.cancelOpening();
-    const relatedTarget = e.relatedTarget;
-    if (context.isTargetOnHoverCard(relatedTarget)) {
-      return;
-    }
-    context.closeWithDelay();
-  };
-  onCleanup(context.cancelOpening);
-  return createComponent(LinkRoot, mergeProps({
-    ref(r$) {
-      const _ref$ = mergeRefs(context.setTriggerRef, local.ref);
-      typeof _ref$ === "function" && _ref$(r$);
-    },
-    onPointerEnter,
-    onPointerLeave,
-    onFocus,
-    onBlur
-  }, () => context.dataset(), others));
-}
-var HoverCard = Object.assign(HoverCardRoot, {
-  Arrow: PopperArrow,
-  Content: HoverCardContent,
-  Portal: HoverCardPortal,
-  Trigger: HoverCardTrigger
-});
-
-// src/components/overlays/HoverCard.tsx
 var _tmpl$ = /* @__PURE__ */ template(`<div>`);
-function HoverCardRoot2(props) {
+function HoverCardRoot(props) {
   const [local, others] = splitProps(props, ["align", "side", "placement"]);
   const side = () => local.side ?? "bottom";
   const align = () => local.align ?? "center";
@@ -565,26 +64,26 @@ function HoverCardRoot2(props) {
     const a = align();
     return a === "center" ? s : `${s}-${a}`;
   };
-  return createComponent(HoverCard, mergeProps(others, {
+  return createComponent(HoverCard$1, mergeProps(others, {
     get placement() {
       return placement();
     }
   }));
 }
-var HoverCardTrigger2 = HoverCard.Trigger;
-var HoverCardPortal2 = HoverCard.Portal;
-var HoverCardArrow = HoverCard.Arrow;
-function HoverCardContent2(props) {
+var HoverCardTrigger = HoverCard$1.Trigger;
+var HoverCardPortal = HoverCard$1.Portal;
+var HoverCardArrow = HoverCard$1.Arrow;
+function HoverCardContent(props) {
   const [local, others] = splitProps(props, ["class", "children", "showArrow"]);
-  return createComponent(HoverCard.Portal, {
+  return createComponent(HoverCard$1.Portal, {
     get children() {
-      return createComponent(HoverCard.Content, mergeProps({
+      return createComponent(HoverCard$1.Content, mergeProps({
         get ["class"]() {
           return cn("z-[80] min-w-[220px] max-w-sm rounded-xl border border-surface-border bg-surface-raised shadow-lg", "data-[expanded]:animate-in data-[closed]:animate-out", "data-[expanded]:fade-in-0 data-[closed]:fade-out-0", "data-[expanded]:zoom-in-95 data-[closed]:zoom-out-95", "data-[side=top]:slide-in-from-bottom-2 data-[side=bottom]:slide-in-from-top-2", "data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2", local.class);
         }
       }, others, {
         get children() {
-          return [memo(() => local.children), memo(() => memo(() => local.showArrow !== false)() && createComponent(HoverCard.Arrow, {
+          return [memo(() => local.children), memo(() => memo(() => local.showArrow !== false)() && createComponent(HoverCard$1.Arrow, {
             "class": "fill-surface-raised stroke-surface-border"
           }))];
         }
@@ -623,9 +122,9 @@ function HoverCardSeparator(props) {
     return _el$4;
   })();
 }
-var HoverCard2 = Object.assign(HoverCardRoot2, {
-  Trigger: HoverCardTrigger2,
-  Content: HoverCardContent2,
+var HoverCard = Object.assign(HoverCardRoot, {
+  Trigger: HoverCardTrigger,
+  Content: HoverCardContent,
   Header: HoverCardHeader,
   Body: HoverCardBody,
   Footer: HoverCardFooter,
@@ -912,4 +411,4 @@ function SearchPalette(props) {
 }
 delegateEvents(["input", "click"]);
 
-export { ContextMenu2 as ContextMenu, ContextMenuContent2 as ContextMenuContent, ContextMenuItem, ContextMenuRoot2 as ContextMenuRoot, ContextMenuSeparator, ContextMenuTrigger2 as ContextMenuTrigger, HoverCard2 as HoverCard, HoverCardArrow, HoverCardBody, HoverCardContent2 as HoverCardContent, HoverCardFooter, HoverCardHeader, HoverCardPortal2 as HoverCardPortal, HoverCardRoot2 as HoverCardRoot, HoverCardSeparator, HoverCardTrigger2 as HoverCardTrigger, SearchPalette };
+export { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuRoot, ContextMenuSeparator, ContextMenuTrigger, HoverCard, HoverCardArrow, HoverCardBody, HoverCardContent, HoverCardFooter, HoverCardHeader, HoverCardPortal, HoverCardRoot, HoverCardSeparator, HoverCardTrigger, SearchPalette };
