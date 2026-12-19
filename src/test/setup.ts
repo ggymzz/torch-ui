@@ -4,6 +4,23 @@ import { toHaveNoViolations } from 'jest-axe'
 
 expect.extend(toHaveNoViolations)
 
+// Node >= 25 exposes a global localStorage/sessionStorage accessor that returns
+// undefined unless --localstorage-file is passed. Vitest populates globals from
+// JSDOM without overwriting existing ones, so bare localStorage in tests resolves
+// to Node's empty accessor instead of JSDOM's Storage. Rebind the real JSDOM
+// storage (Vitest exposes the JSDOM instance as globalThis.jsdom).
+const jsdomWindow = (globalThis as { jsdom?: { window: Window } }).jsdom?.window
+for (const storageKey of ['localStorage', 'sessionStorage'] as const) {
+	const storage = jsdomWindow?.[storageKey]
+	if (storage) {
+		Object.defineProperty(globalThis, storageKey, {
+			configurable: true,
+			writable: true,
+			value: storage,
+		})
+	}
+}
+
 Object.defineProperty(window, 'matchMedia', {
 	writable: true,
 	value: vi.fn().mockImplementation((query: string) => ({
