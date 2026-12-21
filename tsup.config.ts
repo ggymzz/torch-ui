@@ -47,7 +47,7 @@ const preset_options: preset.PresetOptions = {
 	cjs: false,
 }
 
-export default defineConfig((config) => {
+export default defineConfig(async (config) => {
 	const watching = !!config.watch
 
 	const parsed_options = preset.parsePresetOptions(preset_options, watching)
@@ -75,7 +75,10 @@ export default defineConfig((config) => {
 		}
 
 		console.log(`\npackage.json exports:\n${JSON.stringify(package_fields, null, 2)}\n`)
-		preset.writePackageJson(package_fields)
+		// writePackageJson 内部是异步的读-改-写；不 await 时 tsup 会立刻并行启动
+		// esbuild，后者可能在 package.json 被截断写入的瞬间读到空文件并报
+		// "Unexpected end of file in JSON"（CI 上实际发生过）。
+		await preset.writePackageJson(package_fields)
 	}
 
 	const tsupOptions = preset.generateTsupOptions(parsed_options)
